@@ -230,8 +230,21 @@ export default function MesCours() {
 
       const { data: existantes } = await supabase.from('presences').select('*').eq('seance_id', s.id)
       const existantIds = new Set((existantes || []).map(p => p.cavalier_id))
-      const aCreer = attendus.filter(a => !existantIds.has(a.cavalier_id)).map(a => ({ seance_id: s.id, cavalier_id: a.cavalier_id, present: null }))
-      if (aCreer.length > 0) await supabase.from('presences').insert(aCreer)
+      // Un même élève peut avoir plusieurs abonnements valables sur le même cours
+      // (ex. un ancien sans date de fin + un nouveau) : on ne crée qu'UNE présence par
+      // élève. Sans ça, le doublon fait refuser toute l'insertion et le cours reste vide.
+      const dejaVus = new Set()
+      const aCreer = attendus
+        .filter(a => {
+          if (existantIds.has(a.cavalier_id) || dejaVus.has(a.cavalier_id)) return false
+          dejaVus.add(a.cavalier_id)
+          return true
+        })
+        .map(a => ({ seance_id: s.id, cavalier_id: a.cavalier_id, present: null }))
+      if (aCreer.length > 0) {
+        const { error: errCreation } = await supabase.from('presences').insert(aCreer)
+        if (errCreation) console.error('Création des présences impossible pour la séance', s.id, errCreation)
+      }
 
       const { data: presencesFinales } = await supabase.from('presences').select('*, cavaliers(prenom, nom, actif)').eq('seance_id', s.id)
 
