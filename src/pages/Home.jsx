@@ -8,6 +8,7 @@ import MyBookings from './MyBookings'
 import Demain from './Demain'
 import PrivacyPolicy from './PrivacyPolicy'
 import FamilyHeader from '../components/FamilyHeader'
+import UpdateNotice from '../components/UpdateNotice'
 import { FAMILY } from '../lib/familyTheme'
 
 
@@ -105,6 +106,8 @@ export default function Home() {
 
         ) : (
           <div>
+            <UpdateNotice />
+
             <div className="edg-welcome">
               <p className="edg-welcome-kicker">🐴 Bienvenue à l'</p>
               <h1 className="edg-home-title">Écurie de Groynne</h1>
