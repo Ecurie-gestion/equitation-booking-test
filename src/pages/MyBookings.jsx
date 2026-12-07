@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { toLocalISODate } from '../lib/dates'
-import { normalizeName } from '../lib/cavaliers'
+import { memeEleve } from '../lib/cavaliers'
 import FamilyHeader from '../components/FamilyHeader'
 import { estAttendu } from '../lib/abonnements'
 import { COLORS } from '../lib/familyTheme'
@@ -64,12 +64,8 @@ export default function MyBookings({ onBack }) {
   }
 
   async function trouverCavalier() {
-    const prenomN = normalizeName(prenom)
-    const nomN = normalizeName(nom)
-    const { data: tousCavaliers } = await supabase.from('cavaliers').select('id, prenom, nom')
-    return (tousCavaliers || []).find(
-      c => normalizeName(c.prenom) === prenomN && normalizeName(c.nom) === nomN
-    )
+    const { data: tousCavaliers } = await supabase.from('cavaliers').select('id, prenom, nom, created_at').order('created_at')
+    return (tousCavaliers || []).find(c => memeEleve(c, prenom, nom))
   }
 
   async function fetchProchaineSeance() {

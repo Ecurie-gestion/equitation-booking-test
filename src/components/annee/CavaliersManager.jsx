@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { COLORS, NIVEAUX, TYPES_ABONNEMENT, JOURS_SEMAINE } from '../../lib/theme'
 import { toLocalISODate } from '../../lib/dates'
 import { exporterElevesCSV } from '../../lib/export'
+import { ficheRessemblante } from '../../lib/cavaliers'
 
 const EMPTY = { prenom: '', nom: '', parent_nom: '', email: '', telephone: '', niveau: '' }
 
@@ -174,6 +175,13 @@ export default function CavaliersManager() {
   async function save() {
     if (!form.prenom || !form.nom) {
       setMessage({ type: 'error', text: 'Le prénom et le nom sont obligatoires.' })
+      return
+    }
+    // Évite les doublons : prévient si une fiche ressemblante existe déjà
+    // (nom inversé, tiret ou accent en plus, même prénom + même contact…).
+    const { data: toutes } = await supabase.from('cavaliers').select('id, prenom, nom, email, telephone, actif')
+    const autre = ficheRessemblante((toutes || []).filter(c => c.id !== editingId), form)
+    if (autre && !confirm(`Une fiche existe déjà pour ${autre.prenom} ${autre.nom}${autre.actif === false ? ' (en pause)' : ''}.\n\nC'est sans doute le même élève : mieux vaut modifier cette fiche-là.\n\nCréer quand même une fiche séparée ?`)) {
       return
     }
     const { error } = editingId
