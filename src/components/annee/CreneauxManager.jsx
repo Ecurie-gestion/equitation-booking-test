@@ -2,7 +2,7 @@ import { useState, useEffect, Fragment } from 'react'
 import { supabase } from '../../lib/supabase'
 import { sendEmailsToAll } from '../../lib/email'
 import { COLORS, JOURS_SEMAINE, TYPES_ABONNEMENT, COURS_TYPES } from '../../lib/theme'
-import { upsertCavalierDepuisReservation } from '../../lib/cavaliers'
+import { upsertCavalierDepuisReservation, triParPrenom } from '../../lib/cavaliers'
 import { SIGNATURE, CONTACT_NOM, CONTACT_TEL } from '../../lib/contact'
 import { toLocalISODate } from '../../lib/dates'
 import { chevalDejaAssigne } from '../../lib/chevaux'
@@ -250,8 +250,8 @@ export default function CreneauxManager() {
   }
 
   async function fetchCavaliers() {
-    const { data } = await supabase.from('cavaliers').select('*').eq('actif', true).order('nom')
-    setCavaliers(data || [])
+    const { data } = await supabase.from('cavaliers').select('*').eq('actif', true)
+    setCavaliers(triParPrenom(data))
   }
 
   async function fetchAbonnements(creneauId) {

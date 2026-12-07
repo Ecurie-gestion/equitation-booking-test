@@ -48,6 +48,15 @@ export function ficheRessemblante(liste, { prenom, nom, email, telephone }) {
     )) || null
 }
 
+// Trie une liste d'élèves par prénom puis nom, dans l'ordre alphabétique
+// français (É avec E, majuscules/minuscules mélangées) — pour retrouver vite
+// un élève dans les listes déroulantes de l'espace moniteurs.
+export function triParPrenom(liste) {
+  const cle = c => `${c.prenom || ''} ${c.nom || ''}`
+  return [...(liste || [])].sort((a, b) =>
+    cle(a).localeCompare(cle(b), 'fr', { sensitivity: 'base', ignorePunctuation: true }))
+}
+
 // Quand un élève s'inscrit (ou est inscrit par l'admin) à un créneau, un cours
 // fixe ou un stage, on s'assure qu'il existe aussi dans la liste des cavaliers
 // de l'admin, en le retrouvant par prénom+nom (normalisé) plutôt que par email

@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { COLORS, NIVEAUX, TYPES_ABONNEMENT, JOURS_SEMAINE } from '../../lib/theme'
 import { toLocalISODate } from '../../lib/dates'
 import { exporterElevesCSV } from '../../lib/export'
-import { ficheRessemblante } from '../../lib/cavaliers'
+import { ficheRessemblante, triParPrenom } from '../../lib/cavaliers'
 
 const EMPTY = { prenom: '', nom: '', parent_nom: '', email: '', telephone: '', niveau: '' }
 
@@ -38,7 +38,7 @@ export default function CavaliersManager() {
     let query = supabase.from('cavaliers').select('*').order('prenom')
     if (!showInactifs) query = query.eq('actif', true)
     const { data } = await query
-    setCavaliers(data || [])
+    setCavaliers(triParPrenom(data))
   }
 
   async function exporter() {
