@@ -96,7 +96,27 @@ export default function CreneauxManager() {
       setMessage({ type: 'success', text: '✅ Compte Google connecté ! Les prochains créneaux libres seront ajoutés à ton agenda.' })
       window.history.replaceState({}, '', window.location.pathname)
     }
+    if (new URLSearchParams(window.location.search).get('google') === 'annule') {
+      setMessage({ type: 'error', text: 'Connexion Google annulée.' })
+      window.history.replaceState({}, '', window.location.pathname)
+    }
   }, [])
+
+  // Demande l'adresse de connexion Google (réservée aux moniteurs connectés)
+  // puis envoie le navigateur chez Google.
+  async function connecterGoogle() {
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      const res = await fetch('/.netlify/functions/google-auth', {
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}
+      })
+      const data = res.ok ? await res.json() : null
+      if (!data?.url) throw new Error('pas d\'adresse')
+      window.location.href = data.url
+    } catch {
+      setMessage({ type: 'error', text: 'Impossible de lancer la connexion Google. Reconnecte-toi à l\'espace moniteurs et réessaie.' })
+    }
+  }
 
   async function checkGoogleStatus() {
     try {
@@ -930,17 +950,17 @@ export default function CreneauxManager() {
               <span style={{ color: '#155724', background: '#d4edda', padding: '0.3rem 0.7rem', borderRadius: '20px', fontSize: '0.82rem', fontWeight: 'bold' }}>
                 ✅ Compte Google connecté
               </span>
-              <a href="/.netlify/functions/google-auth"
-                style={{ color: '#999', fontSize: '0.78rem' }}>
+              <button onClick={connecterGoogle}
+                style={{ background: 'none', border: 'none', padding: 0, color: '#999', fontSize: '0.78rem', textDecoration: 'underline', cursor: 'pointer' }}>
                 Reconnecter / changer de compte
-              </a>
+              </button>
             </div>
           )}
           {googleConnected === false && (
-            <a href="/.netlify/functions/google-auth"
-              style={{ display: 'inline-block', background: COLORS.navy, color: 'white', padding: '0.6rem 1.1rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 'bold' }}>
+            <button onClick={connecterGoogle}
+              style={{ display: 'inline-block', background: COLORS.navy, color: 'white', padding: '0.6rem 1.1rem', borderRadius: '8px', textDecoration: 'none', border: 'none', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 'bold' }}>
               🔗 Connecter mon agenda Google
-            </a>
+            </button>
           )}
           {googleConnected === null && (
             <p style={{ color: '#aaa', fontSize: '0.82rem', margin: 0 }}>Vérification de la connexion...</p>
