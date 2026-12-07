@@ -72,11 +72,11 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
   return (
     <div style={{
       background: 'white',
-      borderRadius: '12px',
+      borderRadius: '24px',
       padding: '2rem',
       boxShadow: '0 2px 12px rgba(0,0,0,0.08)'
     }}>
-      <h3 style={{ color: '#1a2744', marginBottom: '0.3rem' }}>Inscription</h3>
+      <h3 style={{ color: '#232323', marginBottom: '0.3rem' }}>Inscription</h3>
       <p style={{ color: '#555', marginBottom: '1.5rem' }}>
         {slot.title} — {new Date(slot.date).toLocaleDateString('fr-FR', {
           weekday: 'long', day: 'numeric', month: 'long'
@@ -89,7 +89,7 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div>
-          <label style={{ display: 'block', color: '#1a2744', marginBottom: '0.3rem', fontWeight: 'bold' }}>
+          <label style={{ display: 'block', color: '#232323', marginBottom: '0.3rem', fontWeight: 'bold' }}>
             Nom et prénom du parent <span style={{ fontWeight: 'normal', color: '#888' }}>(optionnel si l'élève est majeur)</span>
           </label>
           <input
@@ -101,9 +101,9 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
           />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', alignItems: 'end' }}>
           <div>
-            <label style={{ display: 'block', color: '#1a2744', marginBottom: '0.3rem', fontWeight: 'bold' }}>
+            <label style={{ display: 'block', color: '#232323', marginBottom: '0.3rem', fontWeight: 'bold' }}>
               Prénom de l'élève *
             </label>
             <input
@@ -116,7 +116,7 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
             />
           </div>
           <div>
-            <label style={{ display: 'block', color: '#1a2744', marginBottom: '0.3rem', fontWeight: 'bold' }}>
+            <label style={{ display: 'block', color: '#232323', marginBottom: '0.3rem', fontWeight: 'bold' }}>
               Nom de l'élève *
             </label>
             <input
@@ -131,7 +131,7 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
         </div>
 
         <div>
-          <label style={{ display: 'block', color: '#1a2744', marginBottom: '0.3rem', fontWeight: 'bold' }}>
+          <label style={{ display: 'block', color: '#232323', marginBottom: '0.3rem', fontWeight: 'bold' }}>
             Email *
           </label>
           <input
@@ -146,7 +146,7 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
         </div>
 
         <div>
-          <label style={{ display: 'block', color: '#1a2744', marginBottom: '0.3rem', fontWeight: 'bold' }}>
+          <label style={{ display: 'block', color: '#232323', marginBottom: '0.3rem', fontWeight: 'bold' }}>
             GSM
           </label>
           <input
@@ -162,7 +162,7 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
         <p style={{ color: '#888', fontSize: '0.78rem', lineHeight: '1.6', margin: '0.3rem 0' }}>
           Les informations recueillies sont nécessaires à l'organisation des leçons et pour vous contacter en cas
           de besoin concernant votre enfant. Elles sont réservées à l'équipe de l'Écurie de Groynne et ne sont
-          jamais transmises à des tiers. <a href="/confidentialite" target="_blank" rel="noopener noreferrer" style={{ color: '#4aa8d8' }}>En savoir plus</a>.
+          jamais transmises à des tiers. <a href="/confidentialite" target="_blank" rel="noopener noreferrer" style={{ color: '#f92c50' }}>En savoir plus</a>.
         </p>
 
         <div style={{ display: 'flex', gap: '1rem', marginTop: '0.5rem' }}>
@@ -170,11 +170,11 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
             type="submit"
             disabled={loading}
             style={{
-              background: '#1a2744',
+              background: '#f92c50',
               color: 'white',
               border: 'none',
               padding: '0.8rem 2rem',
-              borderRadius: '8px',
+              borderRadius: '50px',
               cursor: 'pointer',
               fontSize: '1rem',
               flex: 1
@@ -188,7 +188,7 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
               background: 'none',
               border: '1px solid #ccc',
               padding: '0.8rem 1.5rem',
-              borderRadius: '8px',
+              borderRadius: '50px',
               cursor: 'pointer',
               fontSize: '1rem',
               color: '#555'
@@ -199,4 +199,4 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
       </form>
     </div>
   )
-}
+}

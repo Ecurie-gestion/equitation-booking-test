@@ -3,12 +3,13 @@ import { supabase } from '../lib/supabase'
 import { toLocalISODate } from '../lib/dates'
 
 const COLORS = {
-  navy: '#1a2744',
-  cours: '#4aa8d8',
-  cours_fixe: '#2c5a8c',
-  stage: '#e74c3c',
-  concours: '#2ecc71',
-  libre: '#f1c40f'
+  navy: '#232323',
+  accent: '#f92c50',
+  cours: '#8dbbe3',
+  cours_fixe: '#2f4b6e',
+  stage: '#f92c50',
+  concours: '#6cc495',
+  libre: '#f2c14e'
 }
 
 const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
@@ -110,7 +111,7 @@ export default function Calendar({ onSelectSlot }) {
   const selectedEvents = selectedDateStr ? getEventsForDate(selectedDateStr) : []
 
   return (
-    <div style={{ fontFamily: 'Georgia, serif' }}>
+    <div>
 
       {/* Légende */}
       <div style={{ display: 'flex', gap: '1.2rem', flexWrap: 'wrap', marginBottom: '1.2rem', justifyContent: 'center' }}>
@@ -125,12 +126,12 @@ export default function Calendar({ onSelectSlot }) {
       {/* Navigation mois */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
         <button onClick={() => setCurrentDate(new Date(year, month - 1, 1))}
-          style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontSize: '1rem' }}>
+          style={{ background: '#edefeb', color: COLORS.navy, border: 'none', width: '42px', height: '42px', borderRadius: '50%', cursor: 'pointer', fontSize: '1.1rem', fontWeight: 'bold' }}>
           ◀
         </button>
         <strong style={{ color: COLORS.navy, fontSize: '1.1rem' }}>{MOIS[month]} {year}</strong>
         <button onClick={() => setCurrentDate(new Date(year, month + 1, 1))}
-          style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.4rem 0.9rem', borderRadius: '6px', cursor: 'pointer', fontSize: '1rem' }}>
+          style={{ background: '#edefeb', color: COLORS.navy, border: 'none', width: '42px', height: '42px', borderRadius: '50%', cursor: 'pointer', fontSize: '1.1rem', fontWeight: 'bold' }}>
           ▶
         </button>
       </div>
@@ -150,7 +151,7 @@ export default function Calendar({ onSelectSlot }) {
           const dateStr = day ? formatDate(day) : null
           const dayEvents = day ? getEventsForDate(dateStr) : []
           const isToday = dateStr === today
-          const isSelected = day === selectedDate
+          const isSelected = !!day && day === selectedDate
 
           return (
             <div key={i}
@@ -159,9 +160,9 @@ export default function Calendar({ onSelectSlot }) {
               style={{
                 minHeight: '52px',
                 borderRadius: '6px',
-                background: isSelected ? '#e8f4fd' : day ? 'white' : 'transparent',
+                background: isSelected ? '#fde8ec' : day ? 'white' : 'transparent',
                 cursor: day ? 'pointer' : 'default',
-                border: isSelected ? `2px solid ${COLORS.navy}` : isToday ? `2px solid ${COLORS.navy}` : '1px solid #eee',
+                border: isSelected ? `2px solid ${COLORS.accent}` : isToday ? `2px solid ${COLORS.navy}` : '1px solid #e8eae4',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -200,7 +201,7 @@ export default function Calendar({ onSelectSlot }) {
 
       {/* Détail date sélectionnée */}
       {selectedDate && (
-        <div style={{ background: '#f9f9f9', borderRadius: '12px', padding: '1rem', marginTop: '1rem', border: `1px solid #eee` }}>
+        <div style={{ background: '#f6f7f4', borderRadius: '20px', padding: '1rem', marginTop: '1rem', border: `1px solid #eee` }}>
           <h3 style={{ color: COLORS.navy, marginTop: 0, fontSize: '1rem' }}>
             📅 {new Date(selectedDateStr + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </h3>
@@ -238,12 +239,12 @@ export default function Calendar({ onSelectSlot }) {
                       ⚠️ {e.note}
                     </p>
                   )}
-                  <p style={{ margin: '0.2rem 0', fontSize: '0.85rem', fontWeight: 'bold', color: e.places_remaining > 0 ? '#2ecc71' : '#e74c3c' }}>
+                  <p style={{ margin: '0.2rem 0', fontSize: '0.85rem', fontWeight: 'bold', color: e.places_remaining > 0 ? '#2f8f5b' : '#c0392b' }}>
                     {e.places_remaining > 0 ? `✅ ${e.places_remaining} place(s) disponible(s)` : '❌ Complet'}
                   </p>
                   {e.places_remaining > 0 && selectedDateStr >= today && (
                     <button onClick={() => onSelectSlot({ ...e, kind: 'libre' })}
-                      style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.4rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', marginTop: '0.3rem' }}>
+                      style={{ background: COLORS.accent, color: 'white', border: 'none', padding: '0.55rem 1.2rem', borderRadius: '50px', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', marginTop: '0.5rem' }}>
                       M'inscrire
                     </button>
                   )}
@@ -257,13 +258,13 @@ export default function Calendar({ onSelectSlot }) {
                   </p>
                   {e.description && <p style={{ margin: '0.2rem 0', color: '#555', fontSize: '0.85rem' }}>{e.description}</p>}
                   {e.inscriptible && e.places_remaining !== null && (
-                    <p style={{ margin: '0.2rem 0', fontSize: '0.85rem', fontWeight: 'bold', color: e.places_remaining > 0 ? '#2ecc71' : '#e74c3c' }}>
+                    <p style={{ margin: '0.2rem 0', fontSize: '0.85rem', fontWeight: 'bold', color: e.places_remaining > 0 ? '#2f8f5b' : '#c0392b' }}>
                       {e.places_remaining > 0 ? `✅ ${e.places_remaining} place(s) disponible(s)` : '❌ Complet'}
                     </p>
                   )}
                   {e.inscriptible && (e.places_remaining === null || e.places_remaining > 0) && e.date_end >= today && (
                     <button onClick={() => onSelectSlot({ ...e, kind: 'evenement' })}
-                      style={{ background: COLORS.stage, color: 'white', border: 'none', padding: '0.4rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', marginTop: '0.3rem' }}>
+                      style={{ background: COLORS.accent, color: 'white', border: 'none', padding: '0.55rem 1.2rem', borderRadius: '50px', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', marginTop: '0.5rem' }}>
                       M'inscrire
                     </button>
                   )}
@@ -277,14 +278,14 @@ export default function Calendar({ onSelectSlot }) {
                   </p>
                   {e.description && <p style={{ margin: '0.2rem 0', color: '#555', fontSize: '0.85rem' }}>{e.description}</p>}
                   {e.inscriptible && e.places_remaining !== null && (
-                    <p style={{ margin: '0.2rem 0', fontSize: '0.85rem', fontWeight: 'bold', color: e.places_remaining > 0 ? '#2ecc71' : '#e74c3c' }}>
+                    <p style={{ margin: '0.2rem 0', fontSize: '0.85rem', fontWeight: 'bold', color: e.places_remaining > 0 ? '#2f8f5b' : '#c0392b' }}>
                       {e.places_remaining > 0 ? `✅ ${e.places_remaining} place(s) disponible(s)` : '❌ Complet'}
                     </p>
                   )}
                   {e.inscriptible && (e.places_remaining === null || e.places_remaining > 0) && e.date_end >= today
                     && !(e.date_limite_inscription && e.date_limite_inscription < today) && (
                     <button onClick={() => onSelectSlot({ ...e, kind: 'evenement' })}
-                      style={{ background: COLORS.concours, color: 'white', border: 'none', padding: '0.4rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', marginTop: '0.3rem' }}>
+                      style={{ background: COLORS.accent, color: 'white', border: 'none', padding: '0.55rem 1.2rem', borderRadius: '50px', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', marginTop: '0.5rem' }}>
                       M'inscrire
                     </button>
                   )}
@@ -298,13 +299,13 @@ export default function Calendar({ onSelectSlot }) {
                   </p>
                   {e.description && <p style={{ margin: '0.2rem 0', color: '#555', fontSize: '0.85rem' }}>{e.description}</p>}
                   {e.inscriptible && e.places_remaining !== null && (
-                    <p style={{ margin: '0.2rem 0', fontSize: '0.85rem', fontWeight: 'bold', color: e.places_remaining > 0 ? '#2ecc71' : '#e74c3c' }}>
+                    <p style={{ margin: '0.2rem 0', fontSize: '0.85rem', fontWeight: 'bold', color: e.places_remaining > 0 ? '#2f8f5b' : '#c0392b' }}>
                       {e.places_remaining > 0 ? `✅ ${e.places_remaining} place(s) disponible(s)` : '❌ Complet'}
                     </p>
                   )}
                   {e.inscriptible && (e.places_remaining === null || e.places_remaining > 0) && e.date_end >= today && (
                     <button onClick={() => onSelectSlot({ ...e, kind: 'evenement' })}
-                      style={{ background: '#b7950b', color: 'white', border: 'none', padding: '0.4rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', marginTop: '0.3rem' }}>
+                      style={{ background: COLORS.accent, color: 'white', border: 'none', padding: '0.55rem 1.2rem', borderRadius: '50px', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', marginTop: '0.5rem' }}>
                       M'inscrire
                     </button>
                   )}

@@ -1,0 +1,396 @@
+/*
+  Style du site des familles, assorti au site vitrine de l'écurie :
+  titres en "Zen Antique", texte en "Manrope", fond vert-gris clair,
+  boutons framboise bien arrondis.
+
+  Tout est rangé sous la classe .edg-family, posée uniquement sur les pages
+  des familles : la partie moniteurs (/admin) n'est pas touchée.
+Version de test : decembre 2026. Apercu Netlify.
+*/
+
+.edg-family {
+  font-family: 'Manrope', system-ui, 'Segoe UI', sans-serif !important;
+  color: #232323;
+  -webkit-font-smoothing: antialiased;
+}
+
+.edg-family h1,
+.edg-family h2,
+.edg-family .edg-title {
+  font-family: 'Zen Antique', Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.2px;
+  color: #232323;
+}
+
+.edg-family h3 {
+  font-family: 'Manrope', system-ui, sans-serif !important;
+  font-weight: 700;
+}
+
+.edg-family button,
+.edg-family input,
+.edg-family select,
+.edg-family textarea {
+  font-family: inherit !important;
+}
+
+.edg-family button {
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.edg-family button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+/* Champs de formulaire : grands, arrondis, faciles à toucher sur téléphone */
+.edg-family input:not([type='checkbox']):not([type='radio']),
+.edg-family select,
+.edg-family textarea {
+  border: 1.5px solid #e2e5de !important;
+  border-radius: 12px !important;
+  background: #fff;
+  color: #232323;
+  min-height: 46px;
+  outline: none;
+}
+
+.edg-family input:not([type='checkbox']):not([type='radio']):focus,
+.edg-family select:focus,
+.edg-family textarea:focus {
+  border-color: #f92c50 !important;
+  box-shadow: 0 0 0 3px rgba(249, 44, 80, 0.15);
+}
+
+.edg-family input[type='checkbox'],
+.edg-family input[type='radio'] {
+  accent-color: #f92c50;
+}
+
+.edg-family label {
+  color: #232323 !important;
+}
+
+.edg-family a {
+  color: #f92c50;
+}
+
+/* ---------- En-tête : barre blanche flottante, comme sur le site ---------- */
+
+.edg-fh {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 0.6rem 0.75rem;
+  background: transparent;
+}
+
+.edg-fh-bar {
+  max-width: 1100px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 4px 24px rgba(35, 35, 35, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.5rem 0.4rem 1.1rem;
+}
+
+.edg-fh-logo {
+  height: 40px;
+  display: block;
+  cursor: pointer;
+}
+
+.edg-fh-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Bouton discret de la barre (Mes inscriptions, Planning...) */
+.edg-navbtn {
+  background: none;
+  border: none;
+  color: #232323;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.55rem 0.8rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.edg-navbtn:hover {
+  background: #edefeb;
+}
+
+/* Sur petit téléphone : texte court, icône seule si besoin */
+.edg-navbtn .edg-long { display: inline; }
+.edg-navbtn .edg-short { display: none; }
+
+@media (max-width: 520px) {
+  .edg-fh-bar { padding-left: 0.8rem; }
+  .edg-fh-logo { height: 34px; }
+  .edg-navbtn { padding: 0.5rem 0.6rem; font-size: 0.82rem; }
+  .edg-navbtn .edg-long { display: none; }
+  .edg-navbtn .edg-short { display: inline; }
+}
+
+/* ---------- Boutons ---------- */
+
+.edg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: #f92c50;
+  color: #fff !important;
+  border: none;
+  border-radius: 999px;
+  padding: 0.85rem 1.6rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.edg-btn:hover:not(:disabled) {
+  background: #d81b3e;
+}
+
+.edg-btn:disabled {
+  background: #d9dbd6;
+  color: #7a7a7a !important;
+  cursor: not-allowed;
+}
+
+.edg-btn-ghost {
+  background: #fff;
+  color: #232323 !important;
+  border: 1.5px solid #d9dcd4;
+}
+
+.edg-btn-ghost:hover:not(:disabled) {
+  background: #edefeb;
+}
+
+.edg-back {
+  background: none;
+  border: none;
+  color: #232323;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0.4rem 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.edg-back:hover {
+  color: #f92c50;
+}
+
+/* ---------- Accueil ---------- */
+
+.edg-section-title {
+  text-align: center;
+  font-size: clamp(1.5rem, 4vw, 2rem) !important;
+  margin: 0 0 0.4rem !important;
+}
+
+.edg-section-sub {
+  text-align: center;
+  color: #6b6b6b;
+  margin: 0 0 1.5rem;
+}
+
+.edg-welcome {
+  text-align: center;
+  margin: 0.3rem 0 1.4rem;
+}
+
+.edg-welcome-kicker {
+  color: #f92c50;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 0 0 0.2rem;
+}
+
+.edg-home-title {
+  text-align: center;
+  font-size: clamp(2rem, 6vw, 2.8rem) !important;
+  line-height: 1.15;
+  margin: 0 0 0.4rem !important;
+}
+
+.edg-welcome-sub {
+  color: #6b6b6b;
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.edg-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.8rem;
+}
+
+/* Gros boutons d'inscription : icône, texte, flèche */
+.edg-choice {
+  background: #fff;
+  border: 1.5px solid #e2e5de;
+  border-radius: 24px;
+  padding: 1rem 1.1rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: #232323;
+  box-shadow: 0 4px 16px rgba(35, 35, 35, 0.04);
+}
+
+.edg-choice:hover {
+  border-color: #f92c50;
+}
+
+.edg-choice-icon {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: #fde8ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.edg-choice-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.edg-choice-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.edg-choice-desc {
+  color: #6b6b6b;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.edg-choice-arrow {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f92c50;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.edg-choice:hover .edg-choice-arrow {
+  background: #d81b3e;
+}
+
+.edg-card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 20px rgba(35, 35, 35, 0.05);
+}
+
+/* ---------- Pied de page ---------- */
+
+.edg-footer {
+  background: #edefeb;
+  color: #232323;
+  padding: 2.5rem 1.5rem 2rem;
+  margin-top: 3rem;
+}
+
+.edg-footer-grid {
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.edg-footer h3 {
+  font-family: 'Zen Antique', Georgia, serif !important;
+  font-weight: 400;
+  font-size: 1.15rem;
+  margin: 0 0 0.6rem;
+}
+
+.edg-footer p {
+  color: #4a4a4a;
+  font-size: 0.92rem;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.edg-footer a {
+  color: #232323;
+  font-weight: 600;
+}
+
+.edg-footer-bottom {
+  max-width: 900px;
+  margin: 2rem auto 0;
+  padding-top: 1.2rem;
+  border-top: 1px solid #d9dcd4;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #6b6b6b;
+}
+
+.edg-footer-bottom button {
+  background: none;
+  border: none;
+  color: #6b6b6b;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
+}
+
+/* Sur grand écran, l'en-tête flottant garde sa propre marge */
+@media (min-width: 1025px) {
+  .edg-fh {
+    padding: 0.9rem 2rem;
+  }
+}
+
+/* Cartes de stages / créneaux : texte à gauche, bouton large et bien visible */
+.edg-slot {
+  text-align: left;
+}
+.edg-slot > div {
+  flex: 1 1 200px;
+}
+.edg-slot > button {
+  flex: 1 1 100%;
+}

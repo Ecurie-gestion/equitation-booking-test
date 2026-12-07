@@ -1,16 +1,17 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { toLocalISODate } from '../lib/dates'
+import FamilyHeader from '../components/FamilyHeader'
 
 const COLORS = {
-  navy: '#1a2744',
-  sky: '#4aa8d8',
-  skyLight: '#e8f4fd',
-  beige: '#f5f0e8',
-  beigeLight: '#faf7f2',
+  navy: '#232323',
+  sky: '#f92c50',
+  skyLight: '#edefeb',
+  beige: '#edefeb',
+  beigeLight: '#f6f7f4',
   white: '#ffffff',
-  text: '#3d2b1f',
-  textLight: '#7a6a5a'
+  text: '#232323',
+  textLight: '#6b6b6b'
 }
 
 async function fetchJour(dateStr) {
@@ -76,13 +77,13 @@ function SectionJour({ titre, dateAffichee, cours, messageVide }) {
       {dateAffichee && <p style={{ color: COLORS.textLight, marginBottom: '1.2rem', textTransform: 'capitalize' }}>{dateAffichee}</p>}
 
       {cours.length === 0 && (
-        <div style={{ background: 'white', borderRadius: '16px', padding: '2rem', textAlign: 'center', boxShadow: '0 4px 20px rgba(26,39,68,0.06)' }}>
+        <div style={{ background: 'white', borderRadius: '24px', padding: '2rem', textAlign: 'center', boxShadow: '0 4px 20px rgba(35,35,35,0.06)' }}>
           <p style={{ color: COLORS.textLight, margin: 0 }}>{messageVide}</p>
         </div>
       )}
 
       {cours.map(c => (
-        <div key={c.id} style={{ background: 'white', borderRadius: '16px', padding: '1.3rem', marginBottom: '1rem', boxShadow: '0 4px 20px rgba(26,39,68,0.06)' }}>
+        <div key={c.id} style={{ background: 'white', borderRadius: '24px', padding: '1.3rem', marginBottom: '1rem', boxShadow: '0 4px 20px rgba(35,35,35,0.06)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.8rem' }}>
             <span style={{ background: c.kind === 'fixe' ? COLORS.skyLight : '#f6ece2', color: COLORS.navy, padding: '0.3rem 0.7rem', borderRadius: '20px', fontSize: '0.9rem', fontWeight: 'bold' }}>
               {c.heure}
@@ -161,13 +162,10 @@ export default function Demain({ onBack }) {
   }
 
   return (
-    <div style={{ fontFamily: "'Georgia', serif", background: COLORS.beigeLight, minHeight: '100vh' }}>
-      <header className="edg-header" style={{ background: COLORS.navy, padding: '0.8rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-        <button onClick={onBack}
-          style={{ background: 'none', border: '1px solid rgba(255,255,255,0.4)', color: 'white', cursor: 'pointer', fontSize: '0.85rem', padding: '0.4rem 0.9rem', borderRadius: '20px' }}>
-          ← Retour
-        </button>
-      </header>
+    <div className="edg-family" style={{ background: COLORS.beigeLight, minHeight: '100vh' }}>
+      <FamilyHeader onLogoClick={onBack}>
+        <button className="edg-navbtn" onClick={onBack}>← Retour à l'accueil</button>
+      </FamilyHeader>
 
       <main className="edg-wide" style={{ maxWidth: '700px', margin: '0 auto', padding: '2rem 1rem' }}>
         {loading && <p style={{ color: COLORS.textLight }}>Chargement...</p>}
