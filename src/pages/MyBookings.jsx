@@ -6,29 +6,9 @@ import FamilyHeader from '../components/FamilyHeader'
 import { estAttendu } from '../lib/abonnements'
 import { COLORS } from '../lib/familyTheme'
 
-function normalizeEmail(e) {
-  return (e || '').trim().toLowerCase()
-}
-function normalizePhoneDigits(p) {
-  return (p || '').replace(/\D/g, '')
-}
-
-// Vérifie que l'email ou le téléphone saisi correspond à celui enregistré.
-// On compare les 9 derniers chiffres du téléphone pour tolérer les
-// formats avec/sans indicatif (+33 6 12... vs 06 12...).
-function contactCorrespond(saisie, email, telephone) {
-  const s = (saisie || '').trim()
-  if (!s) return false
-  const sEmail = normalizeEmail(s)
-  if (email && sEmail === normalizeEmail(email)) return true
-  const digitsInput = normalizePhoneDigits(s)
-  if (digitsInput.length >= 6 && telephone) {
-    const lastInput = digitsInput.slice(-9)
-    const lastStored = normalizePhoneDigits(telephone).slice(-9)
-    if (lastInput.length === 9 && lastInput === lastStored) return true
-  }
-  return false
-}
+// Colonnes lues pour les réservations de créneaux libres (jamais les
+// coordonnées, qui ne sont plus lisibles par les visiteurs).
+const COLONNES_BOOKING = 'id, slot_id, child_name, child_nom, cavalier_id, present, slots(title, date, time_start, time_end, note)'
 
 export default function MyBookings({ onBack }) {
   const [prenom, setPrenom] = useState('')
@@ -86,7 +66,7 @@ export default function MyBookings({ onBack }) {
   async function trouverCavalier() {
     const prenomN = normalizeName(prenom)
     const nomN = normalizeName(nom)
-    const { data: tousCavaliers } = await supabase.from('cavaliers').select('id, prenom, nom, email, telephone')
+    const { data: tousCavaliers } = await supabase.from('cavaliers').select('id, prenom, nom')
     return (tousCavaliers || []).find(
       c => normalizeName(c.prenom) === prenomN && normalizeName(c.nom) === nomN
     )
@@ -128,10 +108,11 @@ export default function MyBookings({ onBack }) {
           .eq('annulee', false)
           .order('date')
 
-        const prochaineSeanceFixe = (seancesProches || []).find(s => {
-          const abo = (abosActifs || []).find(a => a.creneau_fixe_id === s.creneau_fixe_id)
-          return abo && estAttendu(abo, s.date)
-        })
+        // Un élève peut avoir plusieurs abonnements sur le même créneau
+        // (ex. septembre→octobre puis novembre→décembre) : on les regarde tous.
+        const prochaineSeanceFixe = (seancesProches || []).find(s =>
+          (abosActifs || []).some(a => a.creneau_fixe_id === s.creneau_fixe_id && estAttendu(a, s.date))
+        )
         if (prochaineSeanceFixe) {
           candidats.push({
             date: prochaineSeanceFixe.date,
@@ -146,7 +127,7 @@ export default function MyBookings({ onBack }) {
 
       const { data: stages } = await supabase
         .from('event_inscriptions')
-        .select('*, events(title, date_start, type)')
+        .select('id, event_id, cavalier_id, events(title, date_start, type)')
         .eq('cavalier_id', cavalier.id)
       const prochainStage = (stages || [])
         .filter(s => s.events?.date_start && s.events.date_start >= today)
@@ -165,7 +146,7 @@ export default function MyBookings({ onBack }) {
 
     const { data: bookingsNom } = await supabase
       .from('bookings')
-      .select('*, slots(title, date, time_start, time_end, note)')
+      .select(COLONNES_BOOKING)
       .ilike('child_name', prenom.trim())
       .ilike('child_nom', nom.trim())
     const prochainLibre = (bookingsNom || [])
@@ -189,22 +170,21 @@ export default function MyBookings({ onBack }) {
     setLoadingProchaine(false)
   }
 
+  // Vérification faite par la base (fonction sécurisée famille_verifier_acces) :
+  // les emails et téléphones enregistrés ne quittent jamais le serveur.
   async function trouverAccesVerifie() {
-    const cavalier = await trouverCavalier()
-    if (cavalier) {
-      return contactCorrespond(contact, cavalier.email, cavalier.telephone)
-        ? { cavalier, bookingsVerifies: null }
-        : null
-    }
-    // Pas de fiche élève : on vérifie via les coordonnées saisies lors
-    // d'une réservation de créneau libre portant ce nom.
-    const { data: bookingsNom } = await supabase
+    const { data, error } = await supabase.rpc('famille_verifier_acces', {
+      p_prenom: prenom.trim(),
+      p_nom: nom.trim(),
+      p_contact: contact.trim()
+    })
+    if (error || !data || data.ok !== true) return null
+    if (data.cavalier_id) return { cavalier: { id: data.cavalier_id }, bookingsVerifies: null }
+    const { data: bookingsVerifies } = await supabase
       .from('bookings')
-      .select('*, slots(title, date, time_start, time_end, note)')
-      .ilike('child_name', prenom.trim())
-      .ilike('child_nom', nom.trim())
-    const bookingsVerifies = (bookingsNom || []).filter(b => contactCorrespond(contact, b.email, b.phone))
-    return bookingsVerifies.length > 0 ? { cavalier: null, bookingsVerifies } : null
+      .select(COLONNES_BOOKING)
+      .in('id', data.booking_ids || [])
+    return { cavalier: null, bookingsVerifies: bookingsVerifies || [] }
   }
 
   async function fetchHistoriqueComplet() {
@@ -256,10 +236,9 @@ export default function MyBookings({ onBack }) {
           .order('date')
 
         coursFixesAVenir = (seancesProches || [])
-          .filter(s => {
-            const abo = (abosActifs || []).find(a => a.creneau_fixe_id === s.creneau_fixe_id)
-            return abo && estAttendu(abo, s.date)
-          })
+          .filter(s =>
+            (abosActifs || []).some(a => a.creneau_fixe_id === s.creneau_fixe_id && estAttendu(a, s.date))
+          )
           .map(s => ({
             id: `fixe-${s.id}`,
             date: s.date,
@@ -291,7 +270,7 @@ export default function MyBookings({ onBack }) {
 
       const { data: stages } = await supabase
         .from('event_inscriptions')
-        .select('*, events(title, date_start, type)')
+        .select('id, event_id, cavalier_id, events(title, date_start, type)')
         .eq('cavalier_id', cavalier.id)
 
       stagesAVenir = (stages || [])
@@ -318,8 +297,8 @@ export default function MyBookings({ onBack }) {
         }))
 
       const [{ data: bookingsParId }, { data: bookingsParNom }] = await Promise.all([
-        supabase.from('bookings').select('*, slots(title, date, time_start, time_end, note)').eq('cavalier_id', cavalier.id),
-        supabase.from('bookings').select('*, slots(title, date, time_start, time_end, note)').ilike('child_name', prenom.trim()).ilike('child_nom', nom.trim())
+        supabase.from('bookings').select(COLONNES_BOOKING).eq('cavalier_id', cavalier.id),
+        supabase.from('bookings').select(COLONNES_BOOKING).ilike('child_name', prenom.trim()).ilike('child_nom', nom.trim())
       ])
       const bookingsMap = new Map()
       ;[...(bookingsParId || []), ...(bookingsParNom || [])].forEach(b => bookingsMap.set(b.id, b))

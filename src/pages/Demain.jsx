@@ -27,7 +27,7 @@ async function fetchJour(dateStr) {
   const avecBookings = await Promise.all((libresData || []).map(async s => {
     const { data: bookingsData } = await supabase
       .from('bookings')
-      .select('*, chevaux(nom, note)')
+      .select('id, slot_id, child_name, child_nom, cheval_id, present, chevaux(nom, note)')
       .eq('slot_id', s.id)
     return { ...s, bookings: bookingsData || [] }
   }))

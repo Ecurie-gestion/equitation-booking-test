@@ -17,34 +17,23 @@ export function normalizeName(str) {
 // de l'admin, en le retrouvant par prénom+nom (normalisé) plutôt que par email
 // ou téléphone qui peuvent différer d'une inscription à l'autre pour le même
 // enfant. Ça garantit un historique unique et fiable par élève.
+//
+// La recherche et la création se font dans la base (fonction sécurisée
+// famille_enregistrer_cavalier) : le navigateur des familles n'a plus besoin
+// de lire la liste des élèves ni leurs coordonnées.
 export async function upsertCavalierDepuisReservation({ child_name, child_nom, parent_name, email, phone }) {
   const prenom = (child_name || '').trim()
   if (!prenom) return null
 
-  const nom = (child_nom || '').trim() || 'À compléter'
-
-  const prenomNorm = normalizeName(prenom)
-  const nomNorm = normalizeName(nom)
-
-  const { data: existants } = await supabase
-    .from('cavaliers')
-    .select('id, prenom, nom')
-
-  const trouve = (existants || []).find(
-    c => normalizeName(c.prenom) === prenomNorm && normalizeName(c.nom) === nomNorm
-  )
-  if (trouve) return trouve.id
-
-  const { data: cree } = await supabase.from('cavaliers').insert({
-    prenom,
-    nom,
-    parent_nom: parent_name || '',
-    email: email || '',
-    telephone: phone || '',
-    actif: true
-  }).select().single()
-
-  return cree?.id || null
+  const { data, error } = await supabase.rpc('famille_enregistrer_cavalier', {
+    p_prenom: prenom,
+    p_nom: (child_nom || '').trim(),
+    p_parent: parent_name || '',
+    p_email: email || '',
+    p_tel: phone || ''
+  })
+  if (error) return null
+  return data || null
 }
 
 // Le même élève (prénom + nom, sans tenir compte des majuscules, accents ni
