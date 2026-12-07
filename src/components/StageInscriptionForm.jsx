@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { upsertCavalierDepuisReservation } from '../lib/cavaliers'
+import { upsertCavalierDepuisReservation, dejaInscrit } from '../lib/cavaliers'
 import { toLocalISODate } from '../lib/dates'
+import { sendEmail } from '../lib/email'
+import { SIGNATURE } from '../lib/contact'
 
 export default function StageInscriptionForm({ stage, onSuccess, onCancel }) {
   // Vocabulaire adapté au type d'événement (stage / concours / événement libre).
@@ -52,12 +54,10 @@ export default function StageInscriptionForm({ stage, onSuccess, onCancel }) {
 
     const { data: existing } = await supabase
       .from('event_inscriptions')
-      .select('id')
+      .select('child_name, child_nom')
       .eq('event_id', stage.id)
-      .eq('child_name', form.child_name)
-      .eq('child_nom', form.child_nom)
 
-    if (existing && existing.length > 0) {
+    if (dejaInscrit(existing, form.child_name, form.child_nom)) {
       setError(`${form.child_name} est déjà inscrit(e) à ${nom} !`)
       setLoading(false)
       return
@@ -78,6 +78,13 @@ export default function StageInscriptionForm({ stage, onSuccess, onCancel }) {
     if (insertError) {
       setError('Une erreur est survenue. Veuillez réessayer.')
     } else {
+      // E-mail de confirmation (comme pour les créneaux libres). Un échec
+      // d'envoi n'annule pas l'inscription, qui est déjà enregistrée.
+      const du = new Date(stage.date_start + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+      const au = new Date(stage.date_end + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+      const quand = stage.date_start === stage.date_end ? `le ${du}` : `du ${du} au ${au}`
+      sendEmail(form.email, 'Confirmation de votre inscription — Écurie de Groynne',
+        `L'inscription de ${form.child_name} à « ${stage.title} » (${quand}) est bien enregistrée.\n\n${SIGNATURE}`)
       onSuccess()
     }
     setLoading(false)

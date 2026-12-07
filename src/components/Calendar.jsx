@@ -262,7 +262,8 @@ export default function Calendar({ onSelectSlot }) {
                       {e.places_remaining > 0 ? `✅ ${e.places_remaining} place(s) disponible(s)` : '❌ Complet'}
                     </p>
                   )}
-                  {e.inscriptible && (e.places_remaining === null || e.places_remaining > 0) && e.date_end >= today && (
+                  {e.inscriptible && (e.places_remaining === null || e.places_remaining > 0) && e.date_end >= today
+                    && !(e.date_limite_inscription && e.date_limite_inscription < today) && (
                     <button onClick={() => onSelectSlot({ ...e, kind: 'evenement' })}
                       style={{ background: COLORS.accent, color: 'white', border: 'none', padding: '0.55rem 1.2rem', borderRadius: '50px', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', marginTop: '0.5rem' }}>
                       M'inscrire
@@ -303,7 +304,8 @@ export default function Calendar({ onSelectSlot }) {
                       {e.places_remaining > 0 ? `✅ ${e.places_remaining} place(s) disponible(s)` : '❌ Complet'}
                     </p>
                   )}
-                  {e.inscriptible && (e.places_remaining === null || e.places_remaining > 0) && e.date_end >= today && (
+                  {e.inscriptible && (e.places_remaining === null || e.places_remaining > 0) && e.date_end >= today
+                    && !(e.date_limite_inscription && e.date_limite_inscription < today) && (
                     <button onClick={() => onSelectSlot({ ...e, kind: 'evenement' })}
                       style={{ background: COLORS.accent, color: 'white', border: 'none', padding: '0.55rem 1.2rem', borderRadius: '50px', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 'bold', marginTop: '0.5rem' }}>
                       M'inscrire

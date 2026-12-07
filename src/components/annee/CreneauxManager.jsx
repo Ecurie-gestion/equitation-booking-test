@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { sendEmailsToAll } from '../../lib/email'
 import { COLORS, JOURS_SEMAINE, TYPES_ABONNEMENT, COURS_TYPES } from '../../lib/theme'
 import { upsertCavalierDepuisReservation } from '../../lib/cavaliers'
+import { SIGNATURE, CONTACT_NOM, CONTACT_TEL } from '../../lib/contact'
 import { toLocalISODate } from '../../lib/dates'
 import { chevalDejaAssigne } from '../../lib/chevaux'
 import EleveSelector from '../admin/EleveSelector'
@@ -26,6 +27,14 @@ function prochainesDates(jourSemaine, nbSemaines) {
     jour.setDate(jour.getDate() + 7)
   }
   return dates
+}
+
+// Heure de fin d'un créneau libre : 1 heure après le début. Renvoie null si
+// le créneau commence trop tard pour finir le même jour (après 22h59).
+function heureFinCreneau(timeStart) {
+  const h = parseInt(timeStart.slice(0, 2))
+  if (isNaN(h) || h >= 23) return null
+  return `${String(h + 1).padStart(2, '0')}:${timeStart.slice(3, 5)}`
 }
 
 function estEnVacances(date, periodes) {
@@ -152,6 +161,20 @@ export default function CreneauxManager() {
       setMessage({ type: 'error', text: 'Remplis tous les champs.' })
       return
     }
+    if (newVacances.date_fin < newVacances.date_debut) {
+      setMessage({ type: 'error', text: 'La date de fin doit être après la date de début.' })
+      return
+    }
+    // Les cours fixes déjà générés pendant ces vacances vont être supprimés
+    // (avec leurs présences / chevaux assignés) : on prévient avant.
+    const { data: seancesTouchees } = await supabase
+      .from('seances')
+      .select('id')
+      .gte('date', newVacances.date_debut)
+      .lte('date', newVacances.date_fin)
+    const nb = (seancesTouchees || []).length
+    if (nb > 0 && !confirm(`${nb} séance(s) de cours fixe déjà prévue(s) pendant ces vacances vont être supprimées, avec les présences et chevaux déjà notés. Continuer ?`)) return
+
     const { error } = await supabase.from('vacances_scolaires').insert(newVacances)
     if (!error) {
       await supabase.from('seances').delete().gte('date', newVacances.date_debut).lte('date', newVacances.date_fin)
@@ -270,10 +293,11 @@ export default function CreneauxManager() {
       setMessage({ type: 'error', text: 'Remplis tous les champs !' })
       return
     }
-    const startHour = parseInt(formLibre.time_start.slice(0, 2))
-    const startMin = formLibre.time_start.slice(3, 5)
-    const endHour = startHour === 23 ? 0 : startHour + 1
-    const time_end = `${String(endHour).padStart(2, '0')}:${startMin}`
+    const time_end = heureFinCreneau(formLibre.time_start)
+    if (!time_end) {
+      setMessage({ type: 'error', text: 'Un créneau libre dure 1 heure : il doit commencer au plus tard à 22h59.' })
+      return
+    }
     const { data, error } = await supabase.from('slots').insert({ ...formLibre, time_end }).select().single()
     if (!error && data) {
       const syncOk = await syncCalendar(data.id, 'create')
@@ -392,10 +416,11 @@ export default function CreneauxManager() {
   }
 
   async function updateLibre() {
-    const startHour = parseInt(editFormLibre.time_start.slice(0, 2))
-    const startMin = editFormLibre.time_start.slice(3, 5)
-    const endHour = startHour === 23 ? 0 : startHour + 1
-    const time_end = `${String(endHour).padStart(2, '0')}:${startMin}`
+    const time_end = heureFinCreneau(editFormLibre.time_start)
+    if (!time_end) {
+      setMessage({ type: 'error', text: 'Un créneau libre dure 1 heure : il doit commencer au plus tard à 22h59.' })
+      return
+    }
     const slotBefore = creneauxLibres.find(s => s.id === editingLibreId)
 
     const { error } = await supabase.from('slots').update({ ...editFormLibre, time_end }).eq('id', editingLibreId)
@@ -410,7 +435,7 @@ export default function CreneauxManager() {
         const emails = inscrits.map(b => b.email).filter(Boolean)
         if (emails.length > 0) {
           const sent = await sendEmailsToAll(emails, 'Modification de votre cours — Ecurie de Groynne',
-            `Bonjour,\n\nVotre cours ${slotBefore.title} a été modifié :\n\nNouvelle date : ${new Date(editFormLibre.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}\nNouvel horaire : ${editFormLibre.time_start} – ${time_end}\nNiveau : ${editFormLibre.title}\n\nEn cas de question, contactez François au 0478/60.56.89.\n\nÀ bientôt à l'Ecurie de Groynne !`)
+            `Votre cours ${slotBefore.title} a été modifié :\n\nNouvelle date : ${new Date(editFormLibre.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}\nNouvel horaire : ${editFormLibre.time_start} – ${time_end}\nNiveau : ${editFormLibre.title}\n\n${SIGNATURE}`)
           setMessage({ type: 'success', text: `Créneau modifié — ${sent} email(s) envoyé(s).` })
         }
       } else {
@@ -438,7 +463,7 @@ export default function CreneauxManager() {
       const emails = inscrits.map(b => b.email).filter(Boolean)
       if (emails.length > 0) {
         const sent = await sendEmailsToAll(emails, 'Annulation de votre cours — Ecurie de Groynne',
-          `Bonjour,\n\nNous vous informons que le cours ${slot.title} prévu le ${new Date(slot.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} à ${slot.time_start.slice(0, 5)} a été annulé.\n\nNous nous excusons pour la gêne occasionnée. N'hésitez pas à vous inscrire sur un autre créneau ou à contacter François au 0478/60.56.89.\n\nÀ bientôt à l'Ecurie de Groynne !`)
+          `Nous vous informons que le cours ${slot.title} prévu le ${new Date(slot.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} à ${slot.time_start.slice(0, 5)} a été annulé.\n\nNous nous excusons pour la gêne occasionnée. N'hésitez pas à vous inscrire sur un autre créneau ou à contacter ${CONTACT_NOM} au ${CONTACT_TEL}.\n\nÀ bientôt à l'Ecurie de Groynne !`)
         setMessage({ type: 'success', text: `Créneau supprimé — ${sent} email(s) envoyé(s).` })
       }
     }

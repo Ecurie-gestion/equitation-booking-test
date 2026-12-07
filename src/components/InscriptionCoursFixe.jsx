@@ -4,6 +4,8 @@ import { upsertCavalierDepuisReservation } from '../lib/cavaliers'
 import { toLocalISODate } from '../lib/dates'
 import { estAttendu } from '../lib/abonnements'
 import { JOURS_SEMAINE } from '../lib/theme'
+import { sendEmail } from '../lib/email'
+import { SIGNATURE } from '../lib/contact'
 import { COLORS } from '../lib/familyTheme'
 
 const FORMULES = [
@@ -131,6 +133,20 @@ export default function InscriptionCoursFixe({ onBack }) {
     const { error } = await supabase.from('abonnements').insert(payload)
     setSubmitting(false)
     if (!error) {
+      // E-mail de confirmation si une adresse a été donnée (le téléphone seul
+      // est aussi accepté). Un échec d'envoi n'annule pas l'inscription.
+      if (child.email) {
+        const formuleLabel = FORMULES.find(f => f.value === formule)?.label || ''
+        const details = rows.map(r => {
+          const cr = creneaux.find(c => c.id === r.creneau_fixe_id)
+          const label = cr ? labelCreneau(cr) : 'Cours fixe'
+          return r.type === 'unite'
+            ? `- ${label}, le ${new Date(r.date_debut + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}`
+            : `- ${label}`
+        }).join('\n')
+        sendEmail(child.email, 'Confirmation de votre inscription — Écurie de Groynne',
+          `L'inscription de ${child.child_name} est bien enregistrée (${formuleLabel}) :\n${details}\n\n${SIGNATURE}`)
+      }
       setDone(true)
     } else {
       setMessage({ type: 'error', text: "Erreur lors de l'inscription. Réessaie ou contacte-nous." })
@@ -273,7 +289,7 @@ export default function InscriptionCoursFixe({ onBack }) {
                       <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                         <input type="radio" name="seance_unite" disabled={complet} checked={selectedSeanceId === s.id} onChange={() => setSelectedSeanceId(s.id)}
                           style={{ width: '16px', height: '16px', cursor: complet ? 'not-allowed' : 'pointer', accentColor: COLORS.sky }} />
-                        <strong style={{ color: COLORS.navy }}>{new Date(s.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} · {cr.heure_debut.slice(0, 5)}</strong>
+                        <strong style={{ color: COLORS.navy }}>{new Date(s.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} · {cr.heure_debut.slice(0, 5)}</strong>
                         {cr.niveaux && <span style={{ color: '#888', fontSize: '0.85rem' }}>{cr.niveaux}</span>}
                       </span>
                       <span style={{ fontSize: '0.8rem', color: complet ? COLORS.red : '#888' }}>{complet ? 'Complet' : `${occ}/${cr.capacite_max} places prises`}</span>

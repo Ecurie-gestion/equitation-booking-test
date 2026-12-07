@@ -11,7 +11,7 @@ const COURS_TYPES = [
   'Prépa Diamant',
   'Prépa Degré 1',
   'Prépa Degré 2',
-  'Prépa Degré 3'
+  'Prépa Degré 3 et +'
 ]
 
 export default function SlotList({ onSelectSlot }) {
@@ -202,7 +202,7 @@ export default function SlotList({ onSelectSlot }) {
             <div>
               <h3 style={{ color: COLORS.navy, margin: '0 0 0.4rem 0', fontSize: '1rem' }}>{slot.title}</h3>
               <p style={{ margin: '0.2rem 0', color: COLORS.textLight, fontSize: '0.9rem' }}>
-                📅 {new Date(slot.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                📅 {new Date(slot.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
               </p>
               <p style={{ margin: '0.2rem 0', color: COLORS.textLight, fontSize: '0.9rem' }}>
                 🕐 {slot.time_start.slice(0,5)} – {slot.time_end.slice(0,5)}
