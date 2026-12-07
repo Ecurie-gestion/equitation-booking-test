@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { toLocalISODate } from '../lib/dates'
 import { normalizeName } from '../lib/cavaliers'
+import FamilyHeader from '../components/FamilyHeader'
 
 const COLORS = {
-  navy: '#1a2744',
-  sky: '#4aa8d8',
-  beige: '#f5f0e8',
-  beigeLight: '#faf7f2',
-  textLight: '#7a6a5a'
+  navy: '#232323',
+  sky: '#f92c50',
+  beige: '#edefeb',
+  beigeLight: '#f6f7f4',
+  textLight: '#6b6b6b'
 }
 
 // Un cavalier est-il attendu à cette séance fixe, selon son type d'abonnement ?
@@ -375,9 +376,9 @@ export default function MyBookings({ onBack }) {
     return (
       <div style={{
         background: passe ? '#f2f2f2' : 'white',
-        borderRadius: '16px',
+        borderRadius: '24px',
         padding: '1.2rem 1.5rem',
-        boxShadow: passe ? 'none' : '0 4px 20px rgba(26,39,68,0.06)',
+        boxShadow: passe ? 'none' : '0 4px 20px rgba(35,35,35,0.06)',
         border: passe ? '1px solid #e5e5e5' : 'none',
         borderLeft: `5px solid ${passe ? '#ccc' : COLORS.sky}`,
         opacity: passe ? 0.7 : 1
@@ -405,29 +406,18 @@ export default function MyBookings({ onBack }) {
   }
 
   return (
-    <div style={{ fontFamily: 'Georgia, serif', background: COLORS.beigeLight, minHeight: '100vh' }}>
-      <header className="edg-header" style={{
-        background: COLORS.navy,
-        padding: '1rem 2rem',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        boxShadow: '0 2px 20px rgba(0,0,0,0.3)'
-      }}>
-        <img src="/logo-white.png" alt="Ecurie de Groynne" style={{ height: '60px' }} />
-        <button onClick={onBack}
-          style={{ background: 'none', border: '1px solid rgba(255,255,255,0.4)', color: 'white', cursor: 'pointer', fontSize: '0.9rem', padding: '0.4rem 1rem', borderRadius: '20px' }}>
-          ← Retour
-        </button>
-      </header>
+    <div className="edg-family" style={{ background: COLORS.beigeLight, minHeight: '100vh' }}>
+      <FamilyHeader onLogoClick={onBack}>
+        <button className="edg-navbtn" onClick={onBack}>← Retour à l'accueil</button>
+      </FamilyHeader>
 
       <main className="edg-mid" style={{ maxWidth: '700px', margin: '0 auto', padding: '2rem 1rem' }}>
-        <h1 style={{ color: COLORS.navy, fontSize: '1.8rem', marginBottom: '0.5rem' }}>📋 Mes inscriptions</h1>
+        <h1 style={{ color: COLORS.navy, fontSize: '2rem', margin: '0.5rem 0' }}>Mes inscriptions</h1>
         <p style={{ color: COLORS.textLight, marginBottom: '2rem' }}>
           Entrez le prénom et le nom de l'élève pour connaître sa prochaine séance.
         </p>
 
-        <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 20px rgba(26,39,68,0.06)', marginBottom: '1.5rem' }}>
+        <div style={{ background: 'white', borderRadius: '24px', padding: '1.5rem', boxShadow: '0 4px 20px rgba(35,35,35,0.06)', marginBottom: '1.5rem' }}>
           <div style={{ display: 'flex', gap: '0.8rem', flexWrap: 'wrap' }}>
             <input
               placeholder="Prénom de l'élève"
@@ -444,7 +434,7 @@ export default function MyBookings({ onBack }) {
               style={{ flex: 1, minWidth: '160px', padding: '0.7rem 1rem', borderRadius: '8px', border: `2px solid #ddd`, fontSize: '1rem', outline: 'none' }}
             />
             <button onClick={fetchProchaineSeance} disabled={loadingProchaine}
-              style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.7rem 1.5rem', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+              style={{ background: COLORS.sky, color: 'white', border: 'none', padding: '0.7rem 1.5rem', borderRadius: '50px', cursor: 'pointer', fontSize: '1rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
               {loadingProchaine ? '⏳...' : 'Voir ma prochaine séance'}
             </button>
           </div>
@@ -454,14 +444,14 @@ export default function MyBookings({ onBack }) {
         {prochaine !== null && (
           <div style={{ marginBottom: '2rem' }}>
             {!prochaine.trouve ? (
-              <div style={{ background: 'white', borderRadius: '16px', padding: '2rem', textAlign: 'center', boxShadow: '0 4px 20px rgba(26,39,68,0.06)' }}>
+              <div style={{ background: 'white', borderRadius: '24px', padding: '2rem', textAlign: 'center', boxShadow: '0 4px 20px rgba(35,35,35,0.06)' }}>
                 <p style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🔍</p>
                 <p style={{ color: COLORS.textLight }}>Aucune inscription trouvée pour ce nom.</p>
               </div>
             ) : prochaine.item ? (
               <CarteInscription item={prochaine.item} passe={false} />
             ) : (
-              <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', textAlign: 'center', boxShadow: '0 4px 20px rgba(26,39,68,0.06)' }}>
+              <div style={{ background: 'white', borderRadius: '24px', padding: '1.5rem', textAlign: 'center', boxShadow: '0 4px 20px rgba(35,35,35,0.06)' }}>
                 <p style={{ color: COLORS.textLight, margin: 0 }}>Aucune séance à venir programmée pour le moment.</p>
               </div>
             )}
@@ -477,7 +467,7 @@ export default function MyBookings({ onBack }) {
             Voir tout l'historique (cours passés, présences...)
           </button>
         ) : (
-          <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 20px rgba(26,39,68,0.06)', marginBottom: '2rem' }}>
+          <div style={{ background: 'white', borderRadius: '24px', padding: '1.5rem', boxShadow: '0 4px 20px rgba(35,35,35,0.06)', marginBottom: '2rem' }}>
             <p style={{ color: COLORS.navy, fontWeight: 'bold', marginTop: 0, marginBottom: '0.5rem' }}>Voir tout l'historique</p>
             <p style={{ color: COLORS.textLight, fontSize: '0.9rem', marginBottom: '1rem' }}>
               Pour protéger la confidentialité des élèves, merci de confirmer l'email ou le téléphone utilisé lors de l'inscription.
@@ -491,7 +481,7 @@ export default function MyBookings({ onBack }) {
                 style={{ flex: 1, minWidth: '220px', padding: '0.7rem 1rem', borderRadius: '8px', border: `2px solid #ddd`, fontSize: '1rem', outline: 'none' }}
               />
               <button onClick={fetchHistoriqueComplet} disabled={loadingHisto}
-                style={{ background: COLORS.sky, color: 'white', border: 'none', padding: '0.7rem 1.5rem', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+                style={{ background: COLORS.sky, color: 'white', border: 'none', padding: '0.7rem 1.5rem', borderRadius: '50px', cursor: 'pointer', fontSize: '1rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
                 {loadingHisto ? '⏳...' : 'Voir tout mon historique'}
               </button>
             </div>
@@ -508,7 +498,7 @@ export default function MyBookings({ onBack }) {
             </button>
           </div>
         ) : (
-          <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 20px rgba(26,39,68,0.06)', marginTop: '0.8rem', marginBottom: '2rem' }}>
+          <div style={{ background: 'white', borderRadius: '24px', padding: '1.5rem', boxShadow: '0 4px 20px rgba(35,35,35,0.06)', marginTop: '0.8rem', marginBottom: '2rem' }}>
             <p style={{ color: COLORS.navy, fontWeight: 'bold', marginTop: 0, marginBottom: '0.5rem' }}>🏆 Mon cheval et mes épreuves de concours</p>
             <p style={{ color: COLORS.textLight, fontSize: '0.9rem', marginBottom: '1rem' }}>
               Pour protéger la confidentialité, merci de confirmer l'email ou le téléphone utilisé lors de l'inscription (avec le prénom et le nom saisis en haut de la page). Vous ne verrez que les informations de ce cavalier.
@@ -522,7 +512,7 @@ export default function MyBookings({ onBack }) {
                 style={{ flex: 1, minWidth: '220px', padding: '0.7rem 1rem', borderRadius: '8px', border: `2px solid #ddd`, fontSize: '1rem', outline: 'none' }}
               />
               <button onClick={fetchProgrammeConcours} disabled={loadingConcours}
-                style={{ background: COLORS.sky, color: 'white', border: 'none', padding: '0.7rem 1.5rem', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+                style={{ background: COLORS.sky, color: 'white', border: 'none', padding: '0.7rem 1.5rem', borderRadius: '50px', cursor: 'pointer', fontSize: '1rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
                 {loadingConcours ? '⏳...' : 'Voir mon programme'}
               </button>
             </div>
@@ -561,7 +551,7 @@ export default function MyBookings({ onBack }) {
             </p>
 
             {resultat.aVenir.length === 0 && resultat.passees.length === 0 && (
-              <div style={{ background: 'white', borderRadius: '16px', padding: '2rem', textAlign: 'center', boxShadow: '0 4px 20px rgba(26,39,68,0.06)' }}>
+              <div style={{ background: 'white', borderRadius: '24px', padding: '2rem', textAlign: 'center', boxShadow: '0 4px 20px rgba(35,35,35,0.06)' }}>
                 <p style={{ color: COLORS.textLight }}>Aucun cours enregistré pour l'instant.</p>
               </div>
             )}

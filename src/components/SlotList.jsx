@@ -14,11 +14,11 @@ const COURS_TYPES = [
 ]
 
 const COLORS = {
-  navy: '#1a2744',
-  sky: '#4aa8d8',
-  red: '#e74c3c',
-  beige: '#f5f0e8',
-  textLight: '#7a6a5a'
+  navy: '#232323',
+  sky: '#f92c50',
+  red: '#c0392b',
+  beige: '#edefeb',
+  textLight: '#6b6b6b'
 }
 
 export default function SlotList({ onSelectSlot }) {
@@ -80,7 +80,7 @@ export default function SlotList({ onSelectSlot }) {
   )
 
   if (slots.length === 0 && stages.length === 0) return (
-    <div style={{ textAlign: 'center', padding: '3rem', background: 'white', borderRadius: '20px', boxShadow: '0 4px 20px rgba(26,39,68,0.06)' }}>
+    <div style={{ textAlign: 'center', padding: '3rem', background: 'white', borderRadius: '20px', boxShadow: '0 4px 20px rgba(35,35,35,0.06)' }}>
       <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🐴</div>
       <p style={{ color: COLORS.textLight, fontSize: '1.1rem' }}>Aucun créneau disponible pour le moment.</p>
       <p style={{ color: COLORS.textLight }}>Revenez bientôt !</p>
@@ -99,17 +99,16 @@ export default function SlotList({ onSelectSlot }) {
               const indisponible = complet || cloture
               const icone = stage.type === 'stage' ? '🏕️' : stage.type === 'concours' ? '🏆' : '📌'
               return (
-                <div key={stage.id} style={{
+                <div key={stage.id} className="edg-slot" style={{
                   background: 'white',
-                  borderRadius: '16px',
+                  borderRadius: '24px',
                   padding: '1.2rem 1.5rem',
-                  boxShadow: '0 4px 20px rgba(26,39,68,0.06)',
+                  boxShadow: '0 4px 20px rgba(35,35,35,0.06)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   gap: '1rem',
-                  borderLeft: `5px solid ${indisponible ? '#ddd' : COLORS.red}`,
                   opacity: indisponible ? 0.6 : 1
                 }}>
                   <div>
@@ -126,7 +125,7 @@ export default function SlotList({ onSelectSlot }) {
                     <span style={{
                       display: 'inline-block',
                       marginTop: '0.4rem',
-                      background: indisponible ? '#fdecea' : '#e8f4fd',
+                      background: indisponible ? '#fdecea' : '#e6f4ec',
                       color: indisponible ? '#721c24' : '#155724',
                       padding: '0.2rem 0.8rem',
                       borderRadius: '50px',
@@ -140,7 +139,7 @@ export default function SlotList({ onSelectSlot }) {
                     disabled={indisponible}
                     onClick={() => onSelectSlot(stage)}
                     style={{
-                      background: indisponible ? '#ccc' : COLORS.navy,
+                      background: indisponible ? '#ccc' : COLORS.sky,
                       color: 'white',
                       border: 'none',
                       padding: '0.8rem 1.5rem',
@@ -149,7 +148,7 @@ export default function SlotList({ onSelectSlot }) {
                       fontSize: '0.95rem',
                       fontWeight: 'bold',
                       whiteSpace: 'nowrap',
-                      boxShadow: indisponible ? 'none' : '0 4px 12px rgba(26,39,68,0.2)'
+                      boxShadow: indisponible ? 'none' : 'none'
                     }}>
                     {cloture ? 'Clôturé' : complet ? 'Complet' : "M'inscrire →"}
                   </button>
@@ -179,7 +178,7 @@ export default function SlotList({ onSelectSlot }) {
               cursor: 'pointer',
               fontSize: '0.82rem',
               fontWeight: filtre === type ? 'bold' : 'normal',
-              boxShadow: filtre === type ? '0 2px 8px rgba(26,39,68,0.2)' : 'none',
+              boxShadow: filtre === type ? '0 2px 8px rgba(35,35,35,0.2)' : 'none',
               transition: 'all 0.2s'
             }}>
             {type}
@@ -188,24 +187,23 @@ export default function SlotList({ onSelectSlot }) {
       </div>
 
       {slotsFiltres.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '2rem', background: 'white', borderRadius: '16px' }}>
+        <div style={{ textAlign: 'center', padding: '2rem', background: 'white', borderRadius: '24px' }}>
           <p style={{ color: COLORS.textLight }}>Aucun créneau pour ce niveau.</p>
         </div>
       )}
 
       <div className="edg-grid-2" style={{ display: 'grid', gap: '1rem' }}>
         {slotsFiltres.map(slot => (
-          <div key={slot.id} style={{
+          <div key={slot.id} className="edg-slot" style={{
             background: 'white',
-            borderRadius: '16px',
+            borderRadius: '24px',
             padding: '1.2rem 1.5rem',
-            boxShadow: '0 4px 20px rgba(26,39,68,0.06)',
+            boxShadow: '0 4px 20px rgba(35,35,35,0.06)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: '1rem',
-            borderLeft: `5px solid ${slot.places_remaining > 0 ? COLORS.sky : '#ddd'}`,
             opacity: slot.places_remaining > 0 ? 1 : 0.6
           }}>
             <div>
@@ -219,7 +217,7 @@ export default function SlotList({ onSelectSlot }) {
               <span style={{
                 display: 'inline-block',
                 marginTop: '0.4rem',
-                background: slot.places_remaining > 0 ? '#e8f4fd' : '#fdecea',
+                background: slot.places_remaining > 0 ? '#e6f4ec' : '#fdecea',
                 color: slot.places_remaining > 0 ? '#155724' : '#721c24',
                 padding: '0.2rem 0.8rem',
                 borderRadius: '50px',
@@ -234,7 +232,7 @@ export default function SlotList({ onSelectSlot }) {
               disabled={slot.places_remaining <= 0}
               onClick={() => onSelectSlot({ ...slot, kind: 'libre' })}
               style={{
-                background: slot.places_remaining > 0 ? COLORS.navy : '#ccc',
+                background: slot.places_remaining > 0 ? COLORS.sky : '#ccc',
                 color: 'white',
                 border: 'none',
                 padding: '0.8rem 1.5rem',
@@ -243,7 +241,7 @@ export default function SlotList({ onSelectSlot }) {
                 fontSize: '0.95rem',
                 fontWeight: 'bold',
                 whiteSpace: 'nowrap',
-                boxShadow: slot.places_remaining > 0 ? '0 4px 12px rgba(26,39,68,0.2)' : 'none'
+                boxShadow: slot.places_remaining > 0 ? 'none' : 'none'
               }}>
               {slot.places_remaining > 0 ? "M'inscrire →" : 'Complet'}
             </button>

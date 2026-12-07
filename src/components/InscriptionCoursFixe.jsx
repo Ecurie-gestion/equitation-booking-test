@@ -4,13 +4,13 @@ import { upsertCavalierDepuisReservation } from '../lib/cavaliers'
 import { toLocalISODate } from '../lib/dates'
 
 const COLORS = {
-  navy: '#1a2744',
-  sky: '#4aa8d8',
-  skyLight: '#e8f4fd',
-  textLight: '#7a6a5a',
-  text: '#3d2b1f',
-  green: '#2ecc71',
-  red: '#e74c3c'
+  navy: '#232323',
+  sky: '#f92c50',
+  skyLight: '#edefeb',
+  textLight: '#6b6b6b',
+  text: '#232323',
+  green: '#2f8f5b',
+  red: '#c0392b'
 }
 
 const JOURS_SEMAINE = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
@@ -161,14 +161,14 @@ export default function InscriptionCoursFixe({ onBack }) {
 
   if (done) {
     return (
-      <div style={{ background: 'white', borderRadius: '20px', padding: '3rem 2rem', boxShadow: '0 8px 40px rgba(26,39,68,0.1)', textAlign: 'center' }}>
+      <div style={{ background: 'white', borderRadius: '20px', padding: '3rem 2rem', boxShadow: '0 8px 40px rgba(35,35,35,0.1)', textAlign: 'center' }}>
         <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🎉</div>
         <h2 style={{ color: COLORS.navy, marginBottom: '1rem', fontSize: '1.8rem' }}>Inscription confirmée !</h2>
         <p style={{ color: COLORS.textLight, marginBottom: '2rem', fontSize: '1.05rem', lineHeight: '1.8' }}>
           Merci ! L'inscription a bien été enregistrée.<br/>À très bientôt à l'Ecurie de Groynne ! 🐴
         </p>
         <button onClick={onBack}
-          style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.8rem 2.5rem', borderRadius: '50px', cursor: 'pointer', fontSize: '1rem', fontWeight: 'bold' }}>
+          style={{ background: COLORS.sky, color: 'white', border: 'none', padding: '0.8rem 2.5rem', borderRadius: '50px', cursor: 'pointer', fontSize: '1rem', fontWeight: 'bold' }}>
           ← Retour à l'accueil
         </button>
       </div>
@@ -177,12 +177,11 @@ export default function InscriptionCoursFixe({ onBack }) {
 
   return (
     <div>
-      <button onClick={onBack}
-        style={{ background: 'none', border: 'none', color: COLORS.navy, cursor: 'pointer', fontSize: '0.95rem', marginBottom: '1rem' }}>
-        ← Retour
+      <button className="edg-back" onClick={onBack} style={{ marginBottom: '1rem' }}>
+        ← Retour à l'accueil
       </button>
 
-      <h2 style={{ color: COLORS.navy, fontSize: '1.5rem', marginBottom: '0.3rem' }}>📅 S'inscrire à un cours fixe</h2>
+      <h2 style={{ color: COLORS.navy, fontSize: '2rem', margin: '0 0 0.3rem' }}>S'inscrire à un cours fixe</h2>
       <p style={{ color: COLORS.textLight, marginBottom: '1.5rem' }}>Un cours fixe revient chaque semaine, à la même heure, toute l'année.</p>
 
       {message && (
@@ -200,10 +199,10 @@ export default function InscriptionCoursFixe({ onBack }) {
             {FORMULES.map(f => (
               <button key={f.value} onClick={() => choisirFormule(f.value)}
                 style={{
-                  background: formule === f.value ? COLORS.navy : 'white',
-                  color: formule === f.value ? 'white' : COLORS.navy,
-                  border: `2px solid ${COLORS.navy}`,
-                  borderRadius: '16px',
+                  background: formule === f.value ? '#fde8ec' : 'white',
+                  color: COLORS.navy,
+                  border: `2px solid ${formule === f.value ? COLORS.sky : '#e2e5de'}`,
+                  borderRadius: '24px',
                   padding: '1.3rem 1rem',
                   cursor: 'pointer',
                   textAlign: 'left',
@@ -218,7 +217,7 @@ export default function InscriptionCoursFixe({ onBack }) {
 
           {/* Étape 2 : choix du/des cours */}
           {formule === 'vacances_a_vacances' && (
-            <div style={{ background: 'white', borderRadius: '16px', padding: '1.3rem', marginBottom: '1.5rem', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
+            <div style={{ background: 'white', borderRadius: '24px', padding: '1.3rem', marginBottom: '1.5rem', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
               <h4 style={{ marginTop: 0, color: COLORS.navy, fontSize: '1rem' }}>Coche un ou plusieurs cours</h4>
               <p style={{ color: COLORS.textLight, fontSize: '0.85rem', marginTop: '-0.5rem' }}>
                 L'inscription court jusqu'aux prochaines vacances{prochaineFinDePeriode() ? ` (${new Date(prochaineFinDePeriode()).toLocaleDateString('fr-FR')})` : ''}, automatiquement.
@@ -236,7 +235,7 @@ export default function InscriptionCoursFixe({ onBack }) {
                     }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                         <input type="checkbox" disabled={complet} checked={selectedCreneauIds.includes(cr.id)} onChange={() => toggleCreneau(cr.id)}
-                          style={{ width: '16px', height: '16px', cursor: complet ? 'not-allowed' : 'pointer', accentColor: COLORS.navy }} />
+                          style={{ width: '16px', height: '16px', cursor: complet ? 'not-allowed' : 'pointer', accentColor: COLORS.sky }} />
                         <strong style={{ color: COLORS.navy }}>{labelCreneau(cr)}</strong>
                       </span>
                       <span style={{ fontSize: '0.8rem', color: complet ? COLORS.red : '#888' }}>{complet ? 'Complet' : `${occ}/${cr.capacite_max} places prises`}</span>
@@ -248,7 +247,7 @@ export default function InscriptionCoursFixe({ onBack }) {
           )}
 
           {formule === 'dix_lecons' && (
-            <div style={{ background: 'white', borderRadius: '16px', padding: '1.3rem', marginBottom: '1.5rem', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
+            <div style={{ background: 'white', borderRadius: '24px', padding: '1.3rem', marginBottom: '1.5rem', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
               <h4 style={{ marginTop: 0, color: COLORS.navy, fontSize: '1rem' }}>Coche un ou plusieurs cours</h4>
               <p style={{ color: COLORS.textLight, fontSize: '0.85rem', marginTop: '-0.5rem' }}>Les 10 cours seront décomptés au fur et à mesure des présences.</p>
               {creneaux.length === 0 && <p style={{ color: '#888' }}>Aucun cours disponible pour le moment.</p>}
@@ -264,7 +263,7 @@ export default function InscriptionCoursFixe({ onBack }) {
                     }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                         <input type="checkbox" disabled={complet} checked={selectedCreneauIdsDix.includes(cr.id)} onChange={() => toggleCreneauDix(cr.id)}
-                          style={{ width: '16px', height: '16px', cursor: complet ? 'not-allowed' : 'pointer', accentColor: COLORS.navy }} />
+                          style={{ width: '16px', height: '16px', cursor: complet ? 'not-allowed' : 'pointer', accentColor: COLORS.sky }} />
                         <strong style={{ color: COLORS.navy }}>{labelCreneau(cr)}</strong>
                       </span>
                       <span style={{ fontSize: '0.8rem', color: complet ? COLORS.red : '#888' }}>{complet ? 'Complet' : `${occ}/${cr.capacite_max} places prises`}</span>
@@ -276,7 +275,7 @@ export default function InscriptionCoursFixe({ onBack }) {
           )}
 
           {formule === 'unite' && (
-            <div style={{ background: 'white', borderRadius: '16px', padding: '1.3rem', marginBottom: '1.5rem', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
+            <div style={{ background: 'white', borderRadius: '24px', padding: '1.3rem', marginBottom: '1.5rem', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
               <h4 style={{ marginTop: 0, color: COLORS.navy, fontSize: '1rem' }}>Choisis une date</h4>
               {seances.length === 0 && <p style={{ color: '#888' }}>Aucune date disponible pour le moment — contacte-nous directement.</p>}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: '320px', overflowY: 'auto' }}>
@@ -293,7 +292,7 @@ export default function InscriptionCoursFixe({ onBack }) {
                     }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                         <input type="radio" name="seance_unite" disabled={complet} checked={selectedSeanceId === s.id} onChange={() => setSelectedSeanceId(s.id)}
-                          style={{ width: '16px', height: '16px', cursor: complet ? 'not-allowed' : 'pointer', accentColor: COLORS.navy }} />
+                          style={{ width: '16px', height: '16px', cursor: complet ? 'not-allowed' : 'pointer', accentColor: COLORS.sky }} />
                         <strong style={{ color: COLORS.navy }}>{new Date(s.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} · {cr.heure_debut.slice(0, 5)}</strong>
                         {cr.niveaux && <span style={{ color: '#888', fontSize: '0.85rem' }}>{cr.niveaux}</span>}
                       </span>
@@ -307,7 +306,7 @@ export default function InscriptionCoursFixe({ onBack }) {
 
           {/* Étape 3 : coordonnées */}
           {formule && (
-            <div style={{ background: 'white', borderRadius: '16px', padding: '1.3rem', marginBottom: '1.5rem', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
+            <div style={{ background: 'white', borderRadius: '24px', padding: '1.3rem', marginBottom: '1.5rem', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
               <h4 style={{ marginTop: 0, color: COLORS.navy, fontSize: '1rem' }}>Les coordonnées de l'élève</h4>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.8rem' }}>
                 <input placeholder="Prénom de l'élève *" value={child.child_name} onChange={e => setChild({ ...child, child_name: e.target.value })} style={inputStyle} />

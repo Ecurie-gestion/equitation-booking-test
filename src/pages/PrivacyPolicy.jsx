@@ -1,30 +1,29 @@
+import FamilyHeader from '../components/FamilyHeader'
+
 const COLORS = {
-  navy: '#1a2744',
-  sky: '#4aa8d8',
-  beigeLight: '#faf7f2',
-  textLight: '#7a6a5a',
-  text: '#3d2b1f'
+  navy: '#232323',
+  sky: '#f92c50',
+  beigeLight: '#f6f7f4',
+  textLight: '#6b6b6b',
+  text: '#232323'
 }
 
 const CONTACT_EMAIL = 'ecuriedegroynne1@gmail.com'
 
 export default function PrivacyPolicy({ onBack }) {
   return (
-    <div style={{ fontFamily: "'Georgia', serif", background: COLORS.beigeLight, minHeight: '100vh' }}>
-      <header style={{ background: COLORS.navy, padding: '0.9rem 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 20px rgba(0,0,0,0.3)' }}>
-        <img src="/logo-white.png" alt="Ecurie de Groynne" style={{ height: '48px' }} />
-      </header>
+    <div className="edg-family" style={{ background: COLORS.beigeLight, minHeight: '100vh' }}>
+      <FamilyHeader onLogoClick={onBack} />
       <main style={{ maxWidth: '700px', margin: '0 auto', padding: '2rem 1rem 3rem 1rem' }}>
         {onBack && (
-          <button onClick={onBack}
-            style={{ background: 'none', border: 'none', color: COLORS.navy, cursor: 'pointer', fontSize: '0.95rem', marginBottom: '1.5rem' }}>
+          <button className="edg-back" onClick={onBack} style={{ marginBottom: '1.5rem' }}>
             ← Retour
           </button>
         )}
 
         <h1 style={{ color: COLORS.navy, fontSize: '1.6rem', marginBottom: '1.5rem' }}>Politique de confidentialité</h1>
 
-        <div style={{ background: 'white', borderRadius: '16px', padding: '1.8rem', boxShadow: '0 4px 20px rgba(26,39,68,0.08)', color: COLORS.text, lineHeight: '1.8', fontSize: '0.95rem' }}>
+        <div style={{ background: 'white', borderRadius: '16px', padding: '1.8rem', boxShadow: '0 4px 20px rgba(35,35,35,0.08)', color: COLORS.text, lineHeight: '1.8', fontSize: '0.95rem' }}>
 
           <h3 style={{ color: COLORS.navy, marginTop: 0 }}>Pourquoi recueillons-nous ces informations ?</h3>
           <p>
