@@ -103,7 +103,7 @@ exports.handler = async () => {
       if (!insc.email) continue
 
       const subject = `Rappel : ${ev.title} approche — Écurie de Groynne`
-      const message = `Bonjour,\n\nPetit rappel : ${insc.child_name || 'votre enfant'} est inscrit(e) à "${ev.title}", qui commence ${formatDateFr(ev.date_start)}.\n\nÀ bientôt !\nÉcurie de Groynne`
+      const message = `Petit rappel : ${insc.child_name || 'votre enfant'} est inscrit(e) à "${ev.title}", qui commence ${formatDateFr(ev.date_start)}.\n\nÀ bientôt !\nÉcurie de Groynne`
 
       const ok = await envoyerEmail(insc.email, subject, message)
       if (ok) {

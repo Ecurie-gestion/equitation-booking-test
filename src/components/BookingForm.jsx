@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { upsertCavalierDepuisReservation } from '../lib/cavaliers'
+import { upsertCavalierDepuisReservation, dejaInscrit } from '../lib/cavaliers'
 import { toLocalISODate } from '../lib/dates'
 import { sendEmail } from '../lib/email'
+import { SIGNATURE } from '../lib/contact'
 
 export default function BookingForm({ slot, onSuccess, onCancel }) {
   const [form, setForm] = useState({
@@ -39,12 +40,10 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
 
     const { data: existing } = await supabase
       .from('bookings')
-      .select('id')
+      .select('child_name, child_nom')
       .eq('slot_id', slot.id)
-      .eq('child_name', form.child_name)
-      .eq('child_nom', form.child_nom)
 
-    if (existing && existing.length > 0) {
+    if (dejaInscrit(existing, form.child_name, form.child_nom)) {
       setError(`${form.child_name} est déjà inscrit(e) à ce créneau !`)
       setLoading(false)
       return
@@ -61,9 +60,9 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
     } else {
       // Email de confirmation — on n'empêche pas l'inscription de réussir
       // si l'envoi échoue (déjà géré en interne par sendEmail).
-      const dateTxt = new Date(slot.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+      const dateTxt = new Date(slot.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
       sendEmail(form.email, 'Confirmation de votre inscription — Ecurie de Groynne',
-        `Bonjour,\n\nVotre inscription est bien confirmée pour ${slot.title}, le ${dateTxt} de ${slot.time_start.slice(0, 5)} à ${slot.time_end.slice(0, 5)}.\n\nEn cas de question, contactez François au 0478/60.56.89.\n\nÀ bientôt à l'Ecurie de Groynne !`)
+        `Votre inscription est bien confirmée pour ${slot.title}, le ${dateTxt} de ${slot.time_start.slice(0, 5)} à ${slot.time_end.slice(0, 5)}.\n\n${SIGNATURE}`)
       onSuccess()
     }
     setLoading(false)
@@ -78,7 +77,7 @@ export default function BookingForm({ slot, onSuccess, onCancel }) {
     }}>
       <h3 style={{ color: '#232323', marginBottom: '0.3rem' }}>Inscription</h3>
       <p style={{ color: '#555', marginBottom: '1.5rem' }}>
-        {slot.title} — {new Date(slot.date).toLocaleDateString('fr-FR', {
+        {slot.title} — {new Date(slot.date + 'T12:00:00').toLocaleDateString('fr-FR', {
           weekday: 'long', day: 'numeric', month: 'long'
         })} — {slot.time_start.slice(0,5)} à {slot.time_end.slice(0,5)}
       </p>

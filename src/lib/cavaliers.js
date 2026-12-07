@@ -46,3 +46,11 @@ export async function upsertCavalierDepuisReservation({ child_name, child_nom, p
 
   return cree?.id || null
 }
+
+// Le même élève (prénom + nom, sans tenir compte des majuscules, accents ni
+// espaces) figure-t-il déjà dans cette liste d'inscriptions ?
+export function dejaInscrit(inscriptions, child_name, child_nom) {
+  const p = normalizeName(child_name)
+  const n = normalizeName(child_nom)
+  return (inscriptions || []).some(i => normalizeName(i.child_name) === p && normalizeName(i.child_nom) === n)
+}
