@@ -5,7 +5,6 @@
 
   Tout est rangé sous la classe .edg-family, posée uniquement sur les pages
   des familles : la partie moniteurs (/admin) n'est pas touchée.
-Version de test : decembre 2026. Apercu Netlify.
 */
 
 .edg-family {
@@ -393,4 +392,53 @@ Version de test : decembre 2026. Apercu Netlify.
 }
 .edg-slot > button {
   flex: 1 1 100%;
+}
+
+/* Petit message "nouveau look" en haut de l'accueil */
+.edg-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  background: #fff;
+  border: 1.5px solid #fbd0d9;
+  border-radius: 18px;
+  padding: 0.75rem 0.6rem 0.75rem 1rem;
+  margin: 0 auto 1.2rem;
+  max-width: 720px;
+  text-align: left;
+  box-shadow: 0 4px 16px rgba(35, 35, 35, 0.04);
+}
+
+.edg-notice-icon {
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.edg-notice p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #4a4a4a;
+}
+
+.edg-notice strong {
+  color: #f92c50;
+}
+
+.edg-notice-close {
+  flex: none;
+  background: none;
+  border: none;
+  color: #6b6b6b;
+  font-size: 1.4rem;
+  line-height: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.edg-notice-close:hover {
+  background: #edefeb;
 }
