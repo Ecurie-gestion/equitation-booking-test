@@ -63,4 +63,36 @@ async function deleteGoogleEvent(token, gcalEventId) {
   return { ok: true }
 }
 
-module.exports = { checkAdminAuth, getValidToken, deleteGoogleEvent }
+// --- Sécurisation de la connexion Google (paramètre "state") ---
+//
+// Quand un moniteur connecté clique sur « Connecter mon agenda Google », on
+// fabrique un petit jeton signé (valable 10 minutes) qui part chez Google et
+// revient avec la réponse. google-callback refuse toute réponse sans jeton
+// valide : un inconnu ne peut donc plus relier SON compte Google à la place
+// de celui de l'écurie. La signature utilise une clé secrète du serveur
+// (jamais envoyée au navigateur).
+const crypto = require('crypto')
+
+const DUREE_ETAT_MS = 10 * 60 * 1000
+
+function signature(texte) {
+  return crypto.createHmac('sha256', process.env.SUPABASE_SERVICE_KEY || '').update(texte).digest('hex')
+}
+
+function creerEtat() {
+  const contenu = `${Date.now() + DUREE_ETAT_MS}.${crypto.randomBytes(16).toString('hex')}`
+  return `${contenu}.${signature(contenu)}`
+}
+
+function etatValide(etat) {
+  if (!etat || typeof etat !== 'string') return false
+  const parties = etat.split('.')
+  if (parties.length !== 3) return false
+  const [expiration, alea, sig] = parties
+  const attendue = signature(`${expiration}.${alea}`)
+  if (sig.length !== attendue.length) return false
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(attendue))) return false
+  return Number(expiration) > Date.now()
+}
+
+module.exports = { checkAdminAuth, getValidToken, deleteGoogleEvent, creerEtat, etatValide }
