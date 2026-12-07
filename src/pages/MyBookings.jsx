@@ -108,10 +108,11 @@ export default function MyBookings({ onBack }) {
           .eq('annulee', false)
           .order('date')
 
-        const prochaineSeanceFixe = (seancesProches || []).find(s => {
-          const abo = (abosActifs || []).find(a => a.creneau_fixe_id === s.creneau_fixe_id)
-          return abo && estAttendu(abo, s.date)
-        })
+        // Un élève peut avoir plusieurs abonnements sur le même créneau
+        // (ex. septembre→octobre puis novembre→décembre) : on les regarde tous.
+        const prochaineSeanceFixe = (seancesProches || []).find(s =>
+          (abosActifs || []).some(a => a.creneau_fixe_id === s.creneau_fixe_id && estAttendu(a, s.date))
+        )
         if (prochaineSeanceFixe) {
           candidats.push({
             date: prochaineSeanceFixe.date,
@@ -235,10 +236,9 @@ export default function MyBookings({ onBack }) {
           .order('date')
 
         coursFixesAVenir = (seancesProches || [])
-          .filter(s => {
-            const abo = (abosActifs || []).find(a => a.creneau_fixe_id === s.creneau_fixe_id)
-            return abo && estAttendu(abo, s.date)
-          })
+          .filter(s =>
+            (abosActifs || []).some(a => a.creneau_fixe_id === s.creneau_fixe_id && estAttendu(a, s.date))
+          )
           .map(s => ({
             id: `fixe-${s.id}`,
             date: s.date,
