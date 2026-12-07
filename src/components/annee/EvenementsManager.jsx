@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { COLORS, EVENT_TYPES } from '../../lib/theme'
-import { upsertCavalierDepuisReservation } from '../../lib/cavaliers'
+import { upsertCavalierDepuisReservation, triParPrenom } from '../../lib/cavaliers'
 import EleveSelector from '../admin/EleveSelector'
 import ProgrammeConcours from './ProgrammeConcours'
 
@@ -60,8 +60,8 @@ export default function EvenementsManager() {
   }
 
   async function fetchCavaliers() {
-    const { data } = await supabase.from('cavaliers').select('*').eq('actif', true).order('nom')
-    setCavaliers(data || [])
+    const { data } = await supabase.from('cavaliers').select('*').eq('actif', true)
+    setCavaliers(triParPrenom(data))
   }
 
   async function fetchChevaux() {

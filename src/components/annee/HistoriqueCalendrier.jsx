@@ -4,6 +4,7 @@ import { COLORS } from '../../lib/theme'
 import { toLocalISODate } from '../../lib/dates'
 import { chevalDejaAssigne } from '../../lib/chevaux'
 import { enregistrerPresence } from '../../lib/presences'
+import { triParPrenom } from '../../lib/cavaliers'
 
 // Historique des cours passés sous forme de calendrier : cours fixes, créneaux
 // libres/privés, stages, concours et événements, avec les élèves, leurs
@@ -48,7 +49,7 @@ export default function HistoriqueCalendrier() {
   const moisCourant = annee === maintenant.getFullYear() && mois === maintenant.getMonth()
 
   useEffect(() => {
-    supabase.from('cavaliers').select('id, prenom, nom').order('nom').then(({ data }) => setCavaliers(data || []))
+    supabase.from('cavaliers').select('id, prenom, nom').then(({ data }) => setCavaliers(triParPrenom(data)))
     supabase.from('chevaux').select('id, nom, note, actif').order('nom').then(({ data }) => setChevaux(data || []))
   }, [])
 
