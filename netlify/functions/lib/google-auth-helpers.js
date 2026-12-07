@@ -1,6 +1,6 @@
 // Petites fonctions partagées entre les différentes fonctions techniques qui
 // écrivent dans Google Agenda (update-calendar.js, update-calendar-fixe.js,
-// update-calendar-event.js). Ce fichier n'est PAS lui-même une fonction
+// update-calendar-event.js, google-status.js). Ce fichier n'est PAS lui-même une fonction
 // Netlify (il est dans un sous-dossier "lib", Netlify ne déploie que les
 // fichiers directement dans netlify/functions/) — c'est juste du code
 // partagé, importé par les vraies fonctions.

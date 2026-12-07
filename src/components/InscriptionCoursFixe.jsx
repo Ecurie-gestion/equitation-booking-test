@@ -2,18 +2,9 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { upsertCavalierDepuisReservation } from '../lib/cavaliers'
 import { toLocalISODate } from '../lib/dates'
-
-const COLORS = {
-  navy: '#232323',
-  sky: '#f92c50',
-  skyLight: '#edefeb',
-  textLight: '#6b6b6b',
-  text: '#232323',
-  green: '#2f8f5b',
-  red: '#c0392b'
-}
-
-const JOURS_SEMAINE = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
+import { estAttendu } from '../lib/abonnements'
+import { JOURS_SEMAINE } from '../lib/theme'
+import { COLORS } from '../lib/familyTheme'
 
 const FORMULES = [
   { value: 'unite', emoji: '1️⃣', label: 'Un seul cours', desc: 'Pour essayer, ou pour une fois ponctuellement.' },
@@ -22,13 +13,6 @@ const FORMULES = [
 ]
 
 const EMPTY_CHILD = { parent_name: '', child_name: '', child_nom: '', email: '', phone: '' }
-
-function estAttendu(abo, date) {
-  if (abo.type === 'unite') return abo.date_debut === date
-  if (abo.type === 'dix_lecons') return abo.date_debut <= date
-  if (abo.type === 'vacances_a_vacances') return abo.date_debut <= date && (!abo.date_fin || abo.date_fin >= date)
-  return false
-}
 
 export default function InscriptionCoursFixe({ onBack }) {
   const [formule, setFormule] = useState(null)
@@ -81,10 +65,6 @@ export default function InscriptionCoursFixe({ onBack }) {
 
   function toggleCreneauDix(id) {
     setSelectedCreneauIdsDix(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
-  }
-
-  function seancesPourCreneau(creneauId) {
-    return seances.filter(s => s.creneau_fixe_id === creneauId)
   }
 
   function labelCreneau(cr) {

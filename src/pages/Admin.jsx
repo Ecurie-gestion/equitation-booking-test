@@ -1,21 +1,12 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { COLORS } from '../lib/theme'
 import MesCours from '../components/annee/MesCours'
 import CreneauxManager from '../components/annee/CreneauxManager'
 import EvenementsManager from '../components/annee/EvenementsManager'
 import CavaliersManager from '../components/annee/CavaliersManager'
 import ChevauxManager from '../components/annee/ChevauxManager'
 
-const COLORS = {
-  navy: '#1a2744',
-  sky: '#4aa8d8',
-  skyLight: '#e8f4fd',
-  green: '#2ecc71',
-  red: '#e74c3c',
-  terracotta: '#b5764c',
-  terracottaLight: '#f6ece2',
-  bg: '#f0f7ff'
-}
 
 const TABS_PRINCIPAUX = [
   { key: 'mes-cours', label: '📅 Mes cours', Component: MesCours },

@@ -9,7 +9,7 @@ import Demain from './Demain'
 import PrivacyPolicy from './PrivacyPolicy'
 import FamilyHeader from '../components/FamilyHeader'
 import UpdateNotice from '../components/UpdateNotice'
-import { FAMILY } from '../lib/familyTheme'
+import { COLORS } from '../lib/familyTheme'
 
 
 export default function Home() {
@@ -42,7 +42,7 @@ export default function Home() {
 
   if (showInscriptionFixe) {
     return (
-      <div className="edg-family" style={{ background: FAMILY.page, minHeight: '100vh' }}>
+      <div className="edg-family" style={{ background: COLORS.beigeLight, minHeight: '100vh' }}>
         <FamilyHeader onLogoClick={() => setShowInscriptionFixe(false)} />
         <main className="edg-mid" style={{ maxWidth: '700px', margin: '0 auto', padding: '1.5rem 1rem 2rem' }}>
           <InscriptionCoursFixe onBack={() => setShowInscriptionFixe(false)} />
@@ -52,7 +52,7 @@ export default function Home() {
   }
 
   return (
-    <div className="edg-family" style={{ background: FAMILY.page, minHeight: '100vh' }}>
+    <div className="edg-family" style={{ background: COLORS.beigeLight, minHeight: '100vh' }}>
 
       <FamilyHeader onLogoClick={retourAccueil}>
         <button className="edg-navbtn" onClick={() => setShowMyBookings(true)}>
@@ -67,9 +67,9 @@ export default function Home() {
 
         {confirmed ? (
           <div className="edg-form edg-card" style={{ padding: '3rem 2rem', textAlign: 'center', marginTop: '1rem' }}>
-            <div style={{ width: '72px', height: '72px', borderRadius: '50%', background: FAMILY.okSoft, color: FAMILY.ok, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.2rem', margin: '0 auto 1.2rem' }}>✓</div>
+            <div style={{ width: '72px', height: '72px', borderRadius: '50%', background: COLORS.greenLight, color: COLORS.green, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.2rem', margin: '0 auto 1.2rem' }}>✓</div>
             <h2 style={{ margin: '0 0 0.8rem', fontSize: '1.9rem' }}>Inscription confirmée !</h2>
-            <p style={{ color: FAMILY.muted, margin: '0 0 2rem', fontSize: '1.05rem', lineHeight: '1.7' }}>
+            <p style={{ color: COLORS.textLight, margin: '0 0 2rem', fontSize: '1.05rem', lineHeight: '1.7' }}>
               Merci ! Votre inscription a bien été enregistrée.<br/>À très bientôt à l'Écurie de Groynne ! 🐴
             </p>
             <div style={{ display: 'flex', gap: '0.7rem', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -100,7 +100,7 @@ export default function Home() {
               ← Retour à l'accueil
             </button>
             <h2 style={{ fontSize: '2rem', margin: '0 0 0.3rem' }}>Stages & activités ponctuelles</h2>
-            <p style={{ color: FAMILY.muted, margin: '0 0 1.8rem' }}>Choisis une date puis clique sur « M'inscrire ».</p>
+            <p style={{ color: COLORS.textLight, margin: '0 0 1.8rem' }}>Choisis une date puis clique sur « M'inscrire ».</p>
             <SlotList onSelectSlot={setSelectedSlot} />
           </div>
 
@@ -135,7 +135,7 @@ export default function Home() {
 
             <div className="edg-card" style={{ marginTop: '1.5rem' }}>
               <h2 style={{ fontSize: '1.7rem', margin: '0 0 0.2rem' }}>Agenda de l'écurie</h2>
-              <p style={{ color: FAMILY.muted, margin: '0 0 1.2rem', fontSize: '0.95rem' }}>Toutes nos activités en un coup d'œil. Touche un jour pour voir le détail.</p>
+              <p style={{ color: COLORS.textLight, margin: '0 0 1.2rem', fontSize: '0.95rem' }}>Toutes nos activités en un coup d'œil. Touche un jour pour voir le détail.</p>
               <Calendar onSelectSlot={setSelectedSlot} />
             </div>
           </div>
