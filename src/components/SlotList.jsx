@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { toLocalISODate } from '../lib/dates'
+import { COLORS } from '../lib/familyTheme'
 
 const COURS_TYPES = [
   'Tous',
@@ -12,14 +13,6 @@ const COURS_TYPES = [
   'Prépa Degré 2',
   'Prépa Degré 3'
 ]
-
-const COLORS = {
-  navy: '#232323',
-  sky: '#f92c50',
-  red: '#c0392b',
-  beige: '#edefeb',
-  textLight: '#6b6b6b'
-}
 
 export default function SlotList({ onSelectSlot }) {
   const [slots, setSlots] = useState([])

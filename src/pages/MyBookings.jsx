@@ -3,24 +3,8 @@ import { supabase } from '../lib/supabase'
 import { toLocalISODate } from '../lib/dates'
 import { normalizeName } from '../lib/cavaliers'
 import FamilyHeader from '../components/FamilyHeader'
-
-const COLORS = {
-  navy: '#232323',
-  sky: '#f92c50',
-  beige: '#edefeb',
-  beigeLight: '#f6f7f4',
-  textLight: '#6b6b6b'
-}
-
-// Un cavalier est-il attendu à cette séance fixe, selon son type d'abonnement ?
-function estAttendu(abonnement, dateSeance) {
-  if (abonnement.type === 'unite') return abonnement.date_debut === dateSeance
-  if (abonnement.type === 'dix_lecons') return abonnement.date_debut <= dateSeance
-  if (abonnement.type === 'vacances_a_vacances') {
-    return abonnement.date_debut <= dateSeance && (!abonnement.date_fin || abonnement.date_fin >= dateSeance)
-  }
-  return false
-}
+import { estAttendu } from '../lib/abonnements'
+import { COLORS } from '../lib/familyTheme'
 
 function normalizeEmail(e) {
   return (e || '').trim().toLowerCase()

@@ -3,16 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { COLORS } from '../../lib/theme'
 import { toLocalISODate } from '../../lib/dates'
 import { chevalDejaAssigne } from '../../lib/chevaux'
-
-// Un cavalier est-il attendu à cette séance fixe, selon son type d'abonnement ?
-function estAttendu(abonnement, dateSeance) {
-  if (abonnement.type === 'unite') return abonnement.date_debut === dateSeance
-  if (abonnement.type === 'dix_lecons') return abonnement.date_debut <= dateSeance
-  if (abonnement.type === 'vacances_a_vacances') {
-    return abonnement.date_debut <= dateSeance && (!abonnement.date_fin || abonnement.date_fin >= dateSeance)
-  }
-  return false
-}
+import { estAttendu } from '../../lib/abonnements'
 
 // Composant défini en dehors de MesCours (et non recréé à chaque rendu) :
 // sinon React remonte toute la carte à chaque frappe dans le champ note

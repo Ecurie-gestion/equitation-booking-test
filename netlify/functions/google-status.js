@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js')
+const { checkAdminAuth } = require('./lib/google-auth-helpers')
 
 // Indique si un compte Google est connecté (présence d'un jeton), sans
 // jamais renvoyer le jeton lui-même. Nécessite une session admin valide :
@@ -11,13 +12,8 @@ exports.handler = async (event) => {
     process.env.SUPABASE_SERVICE_KEY
   )
 
-  const authHeader = event.headers.authorization || event.headers.Authorization || ''
-  const accessToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null
-  if (!accessToken) {
-    return { statusCode: 401, body: JSON.stringify({ connected: false }) }
-  }
-  const { data: { user }, error } = await supabase.auth.getUser(accessToken)
-  if (error || !user) {
+  const auth = await checkAdminAuth(supabase, event)
+  if (!auth.ok) {
     return { statusCode: 401, body: JSON.stringify({ connected: false }) }
   }
 

@@ -2,17 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { toLocalISODate } from '../lib/dates'
 import FamilyHeader from '../components/FamilyHeader'
-
-const COLORS = {
-  navy: '#232323',
-  sky: '#f92c50',
-  skyLight: '#edefeb',
-  beige: '#edefeb',
-  beigeLight: '#f6f7f4',
-  white: '#ffffff',
-  text: '#232323',
-  textLight: '#6b6b6b'
-}
+import { COLORS } from '../lib/familyTheme'
 
 async function fetchJour(dateStr) {
   const { data: seancesData } = await supabase

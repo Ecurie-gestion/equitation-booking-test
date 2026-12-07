@@ -1,12 +1,5 @@
 import FamilyHeader from '../components/FamilyHeader'
-
-const COLORS = {
-  navy: '#232323',
-  sky: '#f92c50',
-  beigeLight: '#f6f7f4',
-  textLight: '#6b6b6b',
-  text: '#232323'
-}
+import { COLORS } from '../lib/familyTheme'
 
 const CONTACT_EMAIL = 'ecuriedegroynne1@gmail.com'
 

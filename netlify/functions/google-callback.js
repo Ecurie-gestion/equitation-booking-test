@@ -21,10 +21,9 @@ exports.handler = async (event) => {
   })
 
   const tokens = await tokenRes.json()
-  console.log('TOKENS RECUS:', JSON.stringify(tokens))
 
   if (!tokens.access_token) {
-    return { statusCode: 400, body: 'Erreur: ' + JSON.stringify(tokens) }
+    return { statusCode: 400, body: 'Erreur lors de la connexion à Google.' }
   }
 
   // Stocke les tokens dans Supabase
@@ -33,14 +32,14 @@ exports.handler = async (event) => {
     process.env.SUPABASE_SERVICE_KEY
   )
 
-  const { data: saveData, error: saveError } = await supabase.from('google_tokens').upsert({
+  const { error: saveError } = await supabase.from('google_tokens').upsert({
     id: 'moniteur',
     access_token: tokens.access_token,
     refresh_token: tokens.refresh_token,
     expires_at: Date.now() + tokens.expires_in * 1000
   })
 
-  console.log('SAVE RESULT:', JSON.stringify(saveData), 'ERROR:', JSON.stringify(saveError))
+  if (saveError) console.error('Erreur enregistrement jeton Google:', saveError.message)
 
   return {
     statusCode: 302,

@@ -1,36 +1,5 @@
 const { createClient } = require('@supabase/supabase-js')
-
-async function getValidToken(supabase) {
-  const { data } = await supabase
-    .from('google_tokens')
-    .select('*')
-    .eq('id', 'moniteur')
-    .single()
-
-  if (!data) return null
-
-  // Rafraîchit le token si expiré
-  if (Date.now() > data.expires_at - 60000) {
-    const res = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: process.env.GOOGLE_CLIENT_ID,
-        client_secret: process.env.GOOGLE_CLIENT_SECRET,
-        refresh_token: data.refresh_token,
-        grant_type: 'refresh_token'
-      })
-    })
-    const newTokens = await res.json()
-    await supabase.from('google_tokens').update({
-      access_token: newTokens.access_token,
-      expires_at: Date.now() + newTokens.expires_in * 1000
-    }).eq('id', 'moniteur')
-    return newTokens.access_token
-  }
-
-  return data.access_token
-}
+const { checkAdminAuth, getValidToken } = require('./lib/google-auth-helpers')
 
 exports.handler = async (event) => {
   const supabase = createClient(
@@ -42,17 +11,9 @@ exports.handler = async (event) => {
   // déclencher cette fonction — sinon n'importe qui connaissant son URL
   // pourrait écrire dans le Google Agenda de l'écurie et épuiser le quota
   // de l'API Google.
-  const authHeader = event.headers.authorization || event.headers.Authorization || ''
-  const accessToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null
-  if (!accessToken) {
-    return { statusCode: 401, body: 'Non autorisé' }
-  }
-  const { data: { user }, error: authError } = await supabase.auth.getUser(accessToken)
-  if (authError || !user) {
-    return { statusCode: 401, body: 'Non autorisé' }
-  }
+  const auth = await checkAdminAuth(supabase, event)
+  if (!auth.ok) return { statusCode: auth.statusCode, body: auth.body }
 
-  console.log('UPDATE-CALENDAR APPELE avec:', event.body)
   const { slot_id, action } = JSON.parse(event.body)
 
   const token = await getValidToken(supabase)
