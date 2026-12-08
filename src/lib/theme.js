@@ -1,11 +1,15 @@
+// Couleurs de l'espace moniteurs (voir aussi admin.css)
 export const COLORS = {
-  navy: '#1a2744',
-  sky: '#4aa8d8',
-  skyLight: '#e8f4fd',
-  green: '#2ecc71',
-  red: '#e74c3c',
-  orange: '#f39c12',
-  bg: '#f0f7ff'
+  navy: '#1f2a44',
+  sky: '#2f6fd1',
+  skyLight: '#eaf1fb',
+  green: '#2f8f5b',
+  red: '#d64545',
+  orange: '#e3962b',
+  bg: '#eef1f5',
+  beige: '#f6f3ee',
+  terracotta: '#c8643b',
+  terracottaLight: '#f8e6dc'
 }
 
 export const JOURS_SEMAINE = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']

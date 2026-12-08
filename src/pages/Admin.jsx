@@ -16,16 +16,14 @@ import GoogleAgendaReglage from '../components/admin/GoogleAgendaReglage'
 const ALERTE_VACANCES_JOURS = 120
 
 
-const TABS_PRINCIPAUX = [
-  { key: 'mes-cours', label: '📅 Mes cours', Component: MesCours },
-  { key: 'cavaliers', label: '🧑 Élèves', Component: CavaliersManager },
-  { key: 'chevaux', label: '🐴 Chevaux', Component: ChevauxManager },
-  { key: 'evenements', label: '📌 Stages & événements', Component: EvenementsManager }
+const TABS = [
+  { key: 'mes-cours', ico: '📅', label: 'Mes cours', court: 'Cours', Component: MesCours },
+  { key: 'cavaliers', ico: '🧑', label: 'Élèves', court: 'Élèves', Component: CavaliersManager },
+  { key: 'chevaux', ico: '🐴', label: 'Chevaux', court: 'Chevaux', Component: ChevauxManager },
+  { key: 'evenements', ico: '📌', label: 'Stages & événements', court: 'Stages', Component: EvenementsManager },
+  { key: 'gestion', ico: '🗓️', label: 'Gestion des créneaux', court: 'Créneaux', Component: CreneauxManager }
 ]
-
-const TAB_GESTION = { key: 'gestion', label: '⚙️ Gestion des créneaux', Component: CreneauxManager }
-
-const TABS = [...TABS_PRINCIPAUX, TAB_GESTION]
+const TAB_GESTION = TABS[4]
 
 export default function Admin() {
   const [session, setSession] = useState(undefined) // undefined = pas encore vérifié, null = pas connecté
@@ -92,27 +90,25 @@ export default function Admin() {
     await supabase.auth.signOut()
   }
 
-  // En-tête bleu ; une fois connecté, roue ⚙️ en haut à droite : réglages
-  // (notifications sur ce téléphone, déconnexion).
+  // Bandeau bleu nuit ; une fois connecté, roue ⚙️ en haut à droite :
+  // réglages (notifications sur ce téléphone, Google Agenda, déconnexion).
   const header = (
-    <header style={{ background: COLORS.navy, padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-      <img src="/logo-white.png" alt="Ecurie de Groynne" style={{ height: '60px' }} />
+    <header className="adm-top">
+      <img src="/logo-white.png" alt="Écurie de Groynne" />
+      <div className="adm-top-titre">Espace moniteurs<small>Écurie de Groynne</small></div>
       {session && (
-        <button onClick={() => setParametresOuverts(!parametresOuverts)} aria-label="Réglages" title="Réglages"
-          style={{ position: 'absolute', right: '0.8rem', top: '50%', transform: 'translateY(-50%)', background: 'rgba(255,255,255,0.12)', border: 'none', color: 'white', width: '42px', height: '42px', borderRadius: '50%', cursor: 'pointer', fontSize: '1.25rem', lineHeight: 1 }}>
-          ⚙️
-        </button>
+        <button className="adm-gear edg-rond" onClick={() => setParametresOuverts(!parametresOuverts)} aria-label="Réglages" title="Réglages">⚙️</button>
       )}
       {session && parametresOuverts && (
         <>
           <div onClick={() => setParametresOuverts(false)} style={{ position: 'fixed', inset: 0, zIndex: 20 }} />
-          <div style={{ position: 'absolute', right: '0.8rem', top: 'calc(100% - 0.4rem)', zIndex: 21, background: 'white', borderRadius: '14px', boxShadow: '0 10px 30px rgba(26,39,68,0.25)', padding: '1rem', width: 'min(320px, calc(100vw - 1.6rem))', fontFamily: 'system-ui, sans-serif', textAlign: 'left' }}>
+          <div style={{ position: 'absolute', right: '0.8rem', top: 'calc(100% - 0.4rem)', zIndex: 21, background: 'white', borderRadius: '14px', boxShadow: '0 10px 30px rgba(26,39,68,0.25)', padding: '1rem', width: 'min(320px, calc(100vw - 1.6rem))', textAlign: 'left', color: '#2b3245' }}>
             <div style={{ fontSize: '0.78rem', color: '#999', marginBottom: '0.8rem' }}>Connecté : {session.user.email}</div>
             <NotificationsMoniteur />
             <div style={{ borderTop: '1px solid #eee', margin: '0.9rem 0' }} />
             <GoogleAgendaReglage retour={retourGoogle} />
             <button onClick={seDeconnecter}
-              style={{ marginTop: '0.9rem', width: '100%', background: 'none', border: '1px solid #ddd', color: '#555', padding: '0.55rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.88rem' }}>
+              style={{ marginTop: '0.9rem', width: '100%', background: 'none', border: '1px solid #ddd', color: '#555', padding: '0.55rem', cursor: 'pointer', fontSize: '0.88rem' }}>
               Se déconnecter
             </button>
           </div>
@@ -123,41 +119,27 @@ export default function Admin() {
 
   // Vérification de session en cours : on évite d'afficher le formulaire de connexion par erreur
   if (session === undefined) return (
-    <div style={{ fontFamily: 'Georgia, serif', background: COLORS.bg, minHeight: '100vh' }}>
-      {header}
-    </div>
+    <div className="edg-admin">{header}</div>
   )
 
   if (!session) return (
-    <div style={{ fontFamily: 'Georgia, serif', background: COLORS.bg, minHeight: '100vh' }}>
+    <div className="edg-admin">
       {header}
-      <div style={{ maxWidth: '400px', margin: '3rem auto', padding: '1rem' }}>
-        <div style={{ background: 'white', borderRadius: '16px', padding: '2rem', boxShadow: '0 4px 20px rgba(26,39,68,0.12)', textAlign: 'center' }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🔒</div>
-          <h2 style={{ color: COLORS.navy, marginBottom: '1.5rem', fontSize: '1.3rem' }}>Espace Moniteurs</h2>
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && seConnecter()}
-            style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '2px solid #ddd', fontSize: '1rem', marginBottom: '0.8rem', boxSizing: 'border-box' }}
-          />
-          <input
-            type="password"
-            placeholder="Mot de passe"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && seConnecter()}
-            style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '2px solid #ddd', fontSize: '1rem', marginBottom: '1rem', boxSizing: 'border-box' }}
-          />
-          <button
-            onClick={seConnecter}
-            disabled={loading}
-            style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.8rem 2rem', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', width: '100%' }}>
-            {loading ? 'Connexion...' : 'Connexion'}
+      <div className="adm-login">
+        <div className="adm-login-carte">
+          <div style={{ fontSize: '2.2rem', marginBottom: '0.3rem' }}>🔒</div>
+          <h2 style={{ margin: '0 0 1.4rem' }}>Connexion moniteurs</h2>
+          <input type="email" placeholder="E-mail" value={email} autoComplete="username"
+            onChange={e => setEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && seConnecter()}
+            style={{ width: '100%', padding: '0.8rem', fontSize: '1rem', marginBottom: '0.8rem' }} />
+          <input type="password" placeholder="Mot de passe" value={password} autoComplete="current-password"
+            onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key === 'Enter' && seConnecter()}
+            style={{ width: '100%', padding: '0.8rem', fontSize: '1rem', marginBottom: '1rem' }} />
+          <button onClick={seConnecter} disabled={loading}
+            style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.85rem 2rem', cursor: 'pointer', fontSize: '1rem', width: '100%' }}>
+            {loading ? 'Connexion…' : 'Se connecter'}
           </button>
-          {message && <p style={{ color: 'red', marginTop: '1rem' }}>{message.text}</p>}
+          {message && <p style={{ color: COLORS.red, marginTop: '1rem' }}>{message.text}</p>}
         </div>
       </div>
     </div>
@@ -165,60 +147,37 @@ export default function Admin() {
 
   const ActiveComponent = TABS.find(t => t.key === activeTab).Component
 
+  function changerOnglet(key) {
+    setActiveTab(key)
+    window.scrollTo({ top: 0 })
+  }
+
   return (
-    <div style={{ fontFamily: 'Georgia, serif', background: COLORS.bg, minHeight: '100vh' }}>
+    <div className="edg-admin">
       {header}
 
-      <main style={{ maxWidth: '960px', margin: '0 auto', padding: '1rem' }}>
-
-        <h1 style={{ color: COLORS.navy, margin: '0 0 0.3rem 0', fontSize: 'clamp(1.1rem, 4vw, 1.6rem)', textAlign: 'center' }}>🧑‍🏫 Espace Moniteurs</h1>
-
-        <div style={{ marginBottom: '1rem' }} />
-
-        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.8rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-          {TABS_PRINCIPAUX.map(t => (
-            <button key={t.key} onClick={() => setActiveTab(t.key)}
-              style={{
-                background: activeTab === t.key ? COLORS.navy : 'white',
-                color: activeTab === t.key ? 'white' : COLORS.navy,
-                border: `1px solid ${COLORS.navy}`,
-                padding: '0.7rem 1.1rem',
-                borderRadius: '20px',
-                cursor: 'pointer',
-                fontSize: '0.95rem',
-                fontWeight: 'bold'
-              }}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        <div style={{ textAlign: 'center', marginBottom: '1.8rem' }}>
-          <button onClick={() => setActiveTab(TAB_GESTION.key)}
-            style={{
-              background: 'none',
-              color: activeTab === TAB_GESTION.key ? COLORS.navy : '#999',
-              border: 'none',
-              textDecoration: activeTab === TAB_GESTION.key ? 'none' : 'underline',
-              cursor: 'pointer',
-              fontSize: '0.82rem',
-              fontWeight: activeTab === TAB_GESTION.key ? 'bold' : 'normal'
-            }}>
-            {TAB_GESTION.label}
+      <nav className="adm-tabs">
+        {TABS.map(t => (
+          <button key={t.key} className={`adm-tab${activeTab === t.key ? ' actif' : ''}`} onClick={() => changerOnglet(t.key)}>
+            <span className="ico">{t.ico}</span>
+            <span className="adm-tab-long">{t.label}</span>
+            <span className="adm-tab-court">{t.court}</span>
           </button>
-        </div>
+        ))}
+      </nav>
 
+      <main className="adm-main">
         {alerteConges && (
-          <div style={{ background: '#fff4d6', border: '1px solid #f2c14e', borderRadius: '12px', padding: '0.9rem 1rem', marginBottom: '1.2rem', display: 'flex', gap: '0.8rem', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.92rem', color: '#5c4400' }}>
+          <div style={{ background: '#fff6dc', border: '1px solid #f2d27e', borderRadius: '14px', padding: '0.9rem 1rem', marginBottom: '1.2rem', display: 'flex', gap: '0.8rem', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '0.9rem', color: '#5c4400', flex: '1 1 260px' }}>
               📅 {finCongesEncodes
                 ? <>Les congés scolaires ne sont encodés que jusqu'au <strong>{new Date(finCongesEncodes + 'T12:00:00').toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>.</>
                 : <>Aucun congé scolaire n'est encodé.</>}
               {' '}Pense à ajouter les suivants : les cours fixes ne sont créés qu'en dehors des congés encodés.
             </span>
             {activeTab !== TAB_GESTION.key && (
-              <button onClick={() => setActiveTab(TAB_GESTION.key)}
-                style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.88rem' }}>
+              <button onClick={() => changerOnglet(TAB_GESTION.key)}
+                style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.5rem 1rem', cursor: 'pointer', fontSize: '0.88rem' }}>
                 Encoder les congés
               </button>
             )}
@@ -226,7 +185,6 @@ export default function Admin() {
         )}
 
         <ActiveComponent />
-
       </main>
     </div>
   )
