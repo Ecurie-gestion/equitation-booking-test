@@ -123,8 +123,19 @@ async function notifierEvenementsProches(supabase) {
 
 // Chaque lundi : soins des chevaux en retard ou à faire dans les 7 jours
 // (même calcul que le bloc « Soins » de l'onglet Chevaux, src/lib/soins.js).
-const FREQUENCES_DEFAUT = { vermifuge: 90, ferrage: 42, vaccin: 365, dentiste: 365, autre: null }
-const LIBELLES_SOINS = { vermifuge: 'Vermifuge', ferrage: 'Maréchal', vaccin: 'Vaccin', dentiste: 'Dentiste', autre: 'Autre soin' }
+// Fréquence en jours ; 0 = à chaque changement de saison ; null = pas de rappel.
+const FREQUENCES_DEFAUT = { vermifuge: 0, ferrage: 56, parage: 182, vaccin: 365, dentiste: 365, autre: null }
+const LIBELLES_SOINS = { vermifuge: 'Vermifuge', ferrage: 'Maréchal', parage: 'Parage', vaccin: 'Vaccin', dentiste: 'Dentiste', autre: 'Autre soin' }
+const SAISONS = ['03-21', '06-21', '09-22', '12-21']
+function prochaineDateSoin(dernier, jours) {
+  if (jours === 0) {
+    const annee = Number(dernier.slice(0, 4))
+    for (const a of [annee, annee + 1]) for (const md of SAISONS) if (`${a}-${md}` > dernier) return `${a}-${md}`
+    return null
+  }
+  const p = new Date(dernier + 'T12:00:00'); p.setDate(p.getDate() + jours)
+  return toLocalISODate(p)
+}
 async function notifierSoinsChevaux(supabase) {
   if (new Date().getDay() !== 1) return
   const [{ data: chevaux }, { data: soins }, { data: freqs }] = await Promise.all([
@@ -144,12 +155,14 @@ async function notifierSoinsChevaux(supabase) {
   const limite = toLocalISODate(dansSept)
   const parType = {}
   for (const ch of chevaux || []) {
+    const ferre = (dernier[`${ch.id}|ferrage`] || '') > (dernier[`${ch.id}|parage`] || '')
     for (const [type, jours] of Object.entries(frequences)) {
+      if (jours === null || jours === undefined) continue
+      if ((type === 'parage' && ferre) || (type === 'ferrage' && !ferre)) continue
       const der = dernier[`${ch.id}|${type}`]
-      if (!jours || !der) continue
-      const p = new Date(der + 'T12:00:00'); p.setDate(p.getDate() + jours)
-      const prochain = toLocalISODate(p)
-      if (prochain <= limite) (parType[type] ||= []).push(`${ch.nom}${prochain < aujourdhui ? ' (en retard)' : ''}`)
+      if (!der) continue
+      const prochain = prochaineDateSoin(der, jours)
+      if (prochain && prochain <= limite) (parType[type] ||= []).push(`${ch.nom}${prochain < aujourdhui ? ' (en retard)' : ''}`)
     }
   }
   const lignes = Object.entries(parType).map(([t, noms]) => `${LIBELLES_SOINS[t] || t} : ${noms.join(', ')}`)

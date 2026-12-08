@@ -1,13 +1,19 @@
 -- Phase 15 — Rappels des soins des chevaux (8 décembre 2026)
 -- Fréquence de rappel par type de soin, modifiable par les moniteurs
--- (onglet Chevaux › Soins › ⚙️ Fréquences). null = pas de rappel.
+-- (onglet Chevaux › Soins › ⚙️ Fréquences).
+--   jours > 0 : tous les X jours ; 0 : à chaque changement de saison ;
+--   null : pas de rappel.
 -- Aucune donnée existante n'est modifiée.
 create table if not exists public.soins_frequences (
   type text primary key,
-  jours integer check (jours is null or jours > 0)
+  jours integer check (jours is null or jours >= 0)
 );
 insert into public.soins_frequences (type, jours) values
-  ('vermifuge', 90), ('ferrage', 42), ('vaccin', 365), ('dentiste', 365)
+  ('vermifuge', 0),     -- à chaque changement de saison
+  ('ferrage', 56),      -- chevaux ferrés : toutes les 8 semaines
+  ('parage', 182),      -- pieds nus : 2 fois par an
+  ('vaccin', 365),      -- 1 fois par an
+  ('dentiste', 365)     -- 1 fois par an
 on conflict (type) do nothing;
 
 alter table public.soins_frequences enable row level security;

@@ -53,7 +53,8 @@ export const EVENT_TYPES = [
 export const SOIN_TYPES = [
   { value: 'vaccin', label: '💉 Vaccin' },
   { value: 'vermifuge', label: '💊 Vermifuge' },
-  { value: 'ferrage', label: '🔨 Ferrage' },
+  { value: 'ferrage', label: '🔨 Maréchal (ferrage)' },
+  { value: 'parage', label: '✂️ Parage' },
   { value: 'dentiste', label: '🦷 Dentiste' },
   { value: 'autre', label: '📝 Autre soin' }
 ]

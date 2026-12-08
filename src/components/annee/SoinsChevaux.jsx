@@ -71,10 +71,11 @@ export default function SoinsChevaux({ chevaux, onChange }) {
     onChange?.()
   }
 
-  async function changerFrequence(type, valeur) {
-    const jours = valeur === '' ? null : Math.max(1, parseInt(valeur, 10) || 0)
+  // jours : nombre (≥ 1), 0 = à chaque changement de saison, null = pas de rappel
+  async function changerFrequence(type, jours) {
     setFrequences({ ...frequences, [type]: jours })
-    await supabase.from('soins_frequences').upsert({ type, jours }, { onConflict: 'type' })
+    const { error } = await supabase.from('soins_frequences').upsert({ type, jours }, { onConflict: 'type' })
+    if (error) setMessage({ type: 'error', text: "La fréquence n'a pas pu être enregistrée." })
   }
 
   return (
@@ -87,7 +88,7 @@ export default function SoinsChevaux({ chevaux, onChange }) {
         </div>
       </div>
       <p style={{ color: '#7a8194', fontSize: '0.84rem', margin: '0.35rem 0 0.8rem' }}>
-        Note ici les vermifuges, passages du maréchal, vaccins et dentiste — pour un ou plusieurs chevaux à la fois.
+        Note ici les vermifuges, maréchal, parages, vaccins et dentiste — pour un ou plusieurs chevaux à la fois.
         L'appli calcule la prochaine fois et prévient les moniteurs chaque lundi.
       </p>
 
@@ -99,16 +100,28 @@ export default function SoinsChevaux({ chevaux, onChange }) {
 
       {reglages && (
         <div style={{ background: '#f6f8fb', borderRadius: '10px', padding: '0.8rem', marginBottom: '0.9rem' }}>
-          <div style={{ fontSize: '0.85rem', color: '#555', marginBottom: '0.5rem' }}>Rappel tous les… (laisser vide = pas de rappel)</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '0.5rem' }}>
-            {SOIN_TYPES.filter(t => t.value !== 'autre').map(t => (
-              <label key={t.value} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.86rem' }}>
-                <span style={{ flex: 1 }}>{t.label}</span>
-                <input type="number" min="1" value={frequences[t.value] ?? ''} onChange={e => changerFrequence(t.value, e.target.value)}
-                  style={{ width: '5rem', padding: '0.3rem 0.4rem', minHeight: 0 }} />
-                <span style={{ color: '#888' }}>jours</span>
-              </label>
-            ))}
+          <div style={{ fontSize: '0.85rem', color: '#555', marginBottom: '0.6rem' }}>Rappel tous les… (vide = pas de rappel)</div>
+          <div style={{ display: 'grid', gap: '0.5rem' }}>
+            {SOIN_TYPES.filter(t => t.value !== 'autre').map(t => {
+              const j = frequences[t.value]
+              const saison = j === 0
+              return (
+                <div key={t.value} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', fontSize: '0.86rem' }}>
+                  <span style={{ flex: '1 1 150px', fontWeight: 700, color: COLORS.navy }}>{t.label}</span>
+                  {!saison && (
+                    <>
+                      <input type="number" min="1" value={j ?? ''} onChange={e => changerFrequence(t.value, e.target.value === '' ? null : Math.max(1, parseInt(e.target.value, 10) || 1))}
+                        style={{ width: '5rem', padding: '0.3rem 0.4rem', minHeight: 0 }} />
+                      <span style={{ color: '#888' }}>jours{j ? ` (≈ ${j % 7 === 0 && j < 120 ? `${j / 7} sem.` : `${Math.round(j / 30.4)} mois`})` : ''}</span>
+                    </>
+                  )}
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: '#555' }}>
+                    <input type="checkbox" checked={saison} onChange={e => changerFrequence(t.value, e.target.checked ? 0 : (FREQUENCES_DEFAUT[t.value] || 90))} />
+                    à chaque changement de saison
+                  </label>
+                </div>
+              )
+            })}
           </div>
         </div>
       )}
