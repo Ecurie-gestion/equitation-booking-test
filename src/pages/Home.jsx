@@ -8,7 +8,7 @@ import MyBookings from './MyBookings'
 import Demain from './Demain'
 import PrivacyPolicy from './PrivacyPolicy'
 import FamilyHeader from '../components/FamilyHeader'
-import UpdateNotice from '../components/UpdateNotice'
+import NouveautesPopup from '../components/NouveautesPopup'
 import { COLORS } from '../lib/familyTheme'
 
 
@@ -106,7 +106,7 @@ export default function Home() {
 
         ) : (
           <div>
-            <UpdateNotice />
+            <NouveautesPopup onActiverNotifications={() => setShowMyBookings(true)} />
 
             <div className="edg-welcome">
               <p className="edg-welcome-kicker">🐴 Bienvenue à l'</p>
