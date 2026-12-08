@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js')
+const { envoyerPushMoniteurs, envoyerPushFamilles } = require('./lib/push')
 
 // Envoie un rappel par email aux familles inscrites à un stage ou un
 // événement qui commence dans 2 à 3 jours, et qui n'ont pas encore reçu ce
@@ -69,8 +70,55 @@ async function rappelCongesScolaires(supabase) {
   const texteFin = fin
     ? `Les congés scolaires ne sont encodés que jusqu'au ${new Date(fin + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.`
     : "Aucun congé scolaire n'est encodé."
+  await envoyerPushMoniteurs(supabase, {
+    title: '📅 Congés scolaires à encoder',
+    body: `${texteFin} Pense à ajouter les suivants (Gestion des créneaux › Vacances scolaires).`,
+    tag: 'conges'
+  })
   await envoyerEmail(EMAIL_ECURIE, 'Rappel : encoder les prochains congés scolaires',
     `${texteFin}\n\nPense à ajouter les suivants dans l'espace moniteurs (Gestion des créneaux › Vacances scolaires) : les cours fixes ne sont créés automatiquement qu'en dehors des congés encodés.\n\nCe rappel est envoyé chaque lundi jusqu'à ce que ce soit fait.`)
+}
+
+// Chaque lundi : les packs de 10 leçons épuisés (encore actifs) — le moment
+// de proposer un nouveau pack.
+async function notifierPacksEpuises(supabase) {
+  if (new Date().getDay() !== 1) return
+  const { data, error } = await supabase
+    .from('abonnements')
+    .select('id, cavaliers(prenom, nom)')
+    .eq('type', 'dix_lecons').eq('actif', true).lte('lecons_restantes', 0)
+  if (error || !data || data.length === 0) return
+  const noms = data.map(a => [a.cavaliers?.prenom, a.cavaliers?.nom].filter(Boolean).join(' ')).filter(Boolean)
+  await envoyerPushMoniteurs(supabase, {
+    title: `🎟️ ${data.length} pack${data.length > 1 ? 's' : ''} de 10 leçons épuisé${data.length > 1 ? 's' : ''}`,
+    body: `${noms.slice(0, 6).join(', ')}${noms.length > 6 ? '…' : ''} — à renouveler ou terminer dans « Mes cours ».`,
+    tag: 'packs'
+  })
+}
+
+// Stages / concours / événements qui commencent dans 2 jours : les moniteurs
+// sont prévenus (avec le nombre d'inscrits), et les familles des inscrits
+// qui ont activé les notifications reçoivent un rappel.
+async function notifierEvenementsProches(supabase) {
+  const dans2 = new Date(); dans2.setDate(dans2.getDate() + 2)
+  const { data: evs, error } = await supabase
+    .from('events').select('id, title, type, date_start').eq('date_start', toLocalISODate(dans2))
+  if (error || !evs) return
+  for (const ev of evs) {
+    const { data: inscrits } = await supabase.from('event_inscriptions').select('cavalier_id').eq('event_id', ev.id)
+    const count = (inscrits || []).length
+    const icone = ev.type === 'concours' ? '🏆' : ev.type === 'stage' ? '🐴' : '📌'
+    await envoyerPushMoniteurs(supabase, {
+      title: `${icone} ${ev.title} dans 2 jours`,
+      body: `${formatDateFr(ev.date_start)} — ${count} inscrit${count > 1 ? 's' : ''}.`,
+      tag: `event-${ev.id}`
+    })
+    await envoyerPushFamilles(supabase, (inscrits || []).map(i => i.cavalier_id), {
+      title: `${icone} Rappel : ${ev.title}`,
+      body: `C'est ${formatDateFr(ev.date_start)}, dans 2 jours. À bientôt à l'écurie !`,
+      tag: `event-${ev.id}`
+    })
+  }
 }
 
 function formatDateFr(dateStr) {
@@ -83,7 +131,11 @@ exports.handler = async () => {
     process.env.SUPABASE_SERVICE_KEY
   )
 
-  await rappelCongesScolaires(supabase)
+  // Chaque étape est indépendante : une erreur dans l'une n'empêche pas les
+  // rappels par e-mail aux familles ci-dessous.
+  await rappelCongesScolaires(supabase).catch(e => console.error('Rappel congés:', e))
+  await notifierPacksEpuises(supabase).catch(e => console.error('Packs épuisés:', e))
+  await notifierEvenementsProches(supabase).catch(e => console.error('Événements proches:', e))
 
   // Fenêtre de 2 à 3 jours avant le début de l'événement. On vérifie les
   // deux jours (plutôt qu'un seul "aujourd'hui + 2") pour rattraper le coup
