@@ -5,6 +5,7 @@ import { toLocalISODate } from '../../lib/dates'
 import { chevalDejaAssigne } from '../../lib/chevaux'
 import { estAttendu } from '../../lib/abonnements'
 import { triParPrenom } from '../../lib/cavaliers'
+import { notifier } from '../../lib/push'
 
 // Composant défini en dehors de MesCours (et non recréé à chaque rendu) :
 // sinon React remonte toute la carte à chaque frappe dans le champ note
@@ -375,6 +376,17 @@ export default function MesCours() {
     if (error) { afficherErreur(error); return }
     setCours(prev => prev.map(c => c.id === item.id ? { ...c, note: note || '' } : c))
     setNoteEdit(null)
+    // Une note sur un cours = souvent « annulé », « reporté »… : on prévient
+    // les autres moniteurs sur leur téléphone.
+    if (note && note !== (item.note || '')) {
+      const quand = new Date(item.date + 'T12:00:00').toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' })
+      const titre = `📝 ${item.label} — ${quand}${item.heure ? ' à ' + item.heure : ''}`
+      notifier({
+        titre, texte: note,
+        titreFamilles: titre, texteFamilles: note,
+        cours: item.kind === 'fixe' ? { seanceId: item.rawId } : { slotId: item.rawId }
+      })
+    }
   }
 
   async function retirer(item, rider) {

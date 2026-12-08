@@ -7,6 +7,8 @@ import EvenementsManager from '../components/annee/EvenementsManager'
 import CavaliersManager from '../components/annee/CavaliersManager'
 import ChevauxManager from '../components/annee/ChevauxManager'
 import { toLocalISODate } from '../lib/dates'
+import NotificationsMoniteur from '../components/admin/NotificationsMoniteur'
+import GoogleAgendaReglage from '../components/admin/GoogleAgendaReglage'
 
 // Rappel « encoder les congés scolaires suivants » : affiché quand les congés
 // encodés couvrent moins de 4 mois à venir (les cours fixes ne sont créés
@@ -32,6 +34,14 @@ export default function Admin() {
   const [message, setMessage] = useState(null)
   const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState('mes-cours')
+  // Retour depuis la connexion Google (?google=connected / annule, redirection
+  // faite par la fonction google-callback) : on rouvre le menu ⚙️ avec le
+  // résultat, puis on nettoie l'adresse.
+  const [retourGoogle] = useState(() => new URLSearchParams(window.location.search).get('google'))
+  const [parametresOuverts, setParametresOuverts] = useState(() => !!new URLSearchParams(window.location.search).get('google'))
+  useEffect(() => {
+    if (retourGoogle) window.history.replaceState({}, '', window.location.pathname)
+  }, [retourGoogle])
   const [finCongesEncodes, setFinCongesEncodes] = useState(null) // date de fin des derniers congés encodés
 
   useEffect(() => {
@@ -40,6 +50,24 @@ export default function Admin() {
       setSession(newSession)
     })
     return () => listener.subscription.unsubscribe()
+  }, [])
+
+  // Sur la page moniteurs, « Ajouter à l'écran d'accueil » doit créer une
+  // icône « Moniteurs EDG » qui s'ouvre directement ici, en plein écran
+  // (nécessaire pour les notifications sur iPhone).
+  useEffect(() => {
+    const lien = document.querySelector('link[rel="manifest"]')
+    if (!lien) return
+    const avant = lien.getAttribute('href')
+    lien.setAttribute('href', '/manifest-moniteurs.webmanifest')
+    let meta = document.querySelector('meta[name="apple-mobile-web-app-title"]')
+    const titreAvant = meta?.getAttribute('content')
+    if (!meta) { meta = document.createElement('meta'); meta.setAttribute('name', 'apple-mobile-web-app-title'); document.head.appendChild(meta) }
+    meta.setAttribute('content', 'Moniteurs EDG')
+    return () => {
+      lien.setAttribute('href', avant)
+      if (titreAvant) meta.setAttribute('content', titreAvant); else meta.remove()
+    }
   }, [])
 
   useEffect(() => {
@@ -64,22 +92,45 @@ export default function Admin() {
     await supabase.auth.signOut()
   }
 
-  const Header = () => (
-    <header style={{ background: COLORS.navy, padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+  // En-tête bleu ; une fois connecté, roue ⚙️ en haut à droite : réglages
+  // (notifications sur ce téléphone, déconnexion).
+  const header = (
+    <header style={{ background: COLORS.navy, padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
       <img src="/logo-white.png" alt="Ecurie de Groynne" style={{ height: '60px' }} />
+      {session && (
+        <button onClick={() => setParametresOuverts(!parametresOuverts)} aria-label="Réglages" title="Réglages"
+          style={{ position: 'absolute', right: '0.8rem', top: '50%', transform: 'translateY(-50%)', background: 'rgba(255,255,255,0.12)', border: 'none', color: 'white', width: '42px', height: '42px', borderRadius: '50%', cursor: 'pointer', fontSize: '1.25rem', lineHeight: 1 }}>
+          ⚙️
+        </button>
+      )}
+      {session && parametresOuverts && (
+        <>
+          <div onClick={() => setParametresOuverts(false)} style={{ position: 'fixed', inset: 0, zIndex: 20 }} />
+          <div style={{ position: 'absolute', right: '0.8rem', top: 'calc(100% - 0.4rem)', zIndex: 21, background: 'white', borderRadius: '14px', boxShadow: '0 10px 30px rgba(26,39,68,0.25)', padding: '1rem', width: 'min(320px, calc(100vw - 1.6rem))', fontFamily: 'system-ui, sans-serif', textAlign: 'left' }}>
+            <div style={{ fontSize: '0.78rem', color: '#999', marginBottom: '0.8rem' }}>Connecté : {session.user.email}</div>
+            <NotificationsMoniteur />
+            <div style={{ borderTop: '1px solid #eee', margin: '0.9rem 0' }} />
+            <GoogleAgendaReglage retour={retourGoogle} />
+            <button onClick={seDeconnecter}
+              style={{ marginTop: '0.9rem', width: '100%', background: 'none', border: '1px solid #ddd', color: '#555', padding: '0.55rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.88rem' }}>
+              Se déconnecter
+            </button>
+          </div>
+        </>
+      )}
     </header>
   )
 
   // Vérification de session en cours : on évite d'afficher le formulaire de connexion par erreur
   if (session === undefined) return (
     <div style={{ fontFamily: 'Georgia, serif', background: COLORS.bg, minHeight: '100vh' }}>
-      <Header />
+      {header}
     </div>
   )
 
   if (!session) return (
     <div style={{ fontFamily: 'Georgia, serif', background: COLORS.bg, minHeight: '100vh' }}>
-      <Header />
+      {header}
       <div style={{ maxWidth: '400px', margin: '3rem auto', padding: '1rem' }}>
         <div style={{ background: 'white', borderRadius: '16px', padding: '2rem', boxShadow: '0 4px 20px rgba(26,39,68,0.12)', textAlign: 'center' }}>
           <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🔒</div>
@@ -116,18 +167,13 @@ export default function Admin() {
 
   return (
     <div style={{ fontFamily: 'Georgia, serif', background: COLORS.bg, minHeight: '100vh' }}>
-      <Header />
+      {header}
 
       <main style={{ maxWidth: '960px', margin: '0 auto', padding: '1rem' }}>
 
         <h1 style={{ color: COLORS.navy, margin: '0 0 0.3rem 0', fontSize: 'clamp(1.1rem, 4vw, 1.6rem)', textAlign: 'center' }}>🧑‍🏫 Espace Moniteurs</h1>
 
-        <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
-          <button onClick={seDeconnecter}
-            style={{ background: 'none', border: 'none', color: '#999', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.8rem' }}>
-            Se déconnecter ({session.user.email})
-          </button>
-        </div>
+        <div style={{ marginBottom: '1rem' }} />
 
         <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.8rem', flexWrap: 'wrap', justifyContent: 'center' }}>
           {TABS_PRINCIPAUX.map(t => (

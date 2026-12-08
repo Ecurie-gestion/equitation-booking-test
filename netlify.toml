@@ -17,3 +17,11 @@
   for = "/manifest.webmanifest"
   [headers.values]
     Content-Type = "application/manifest+json"
+[[headers]]
+  for = "/manifest-moniteurs.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+[[headers]]
+  for = "/sw-notifications.js"
+  [headers.values]
+    Cache-Control = "no-cache"

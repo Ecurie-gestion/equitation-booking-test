@@ -13,7 +13,7 @@ async function checkAdminAuth(supabase, event) {
   if (!accessToken) return { ok: false, statusCode: 401, body: 'Non autorisé' }
   const { data: { user }, error } = await supabase.auth.getUser(accessToken)
   if (error || !user) return { ok: false, statusCode: 401, body: 'Non autorisé' }
-  return { ok: true }
+  return { ok: true, email: user.email }
 }
 
 // Récupère un jeton d'accès Google valide (le rafraîchit si besoin). Renvoie

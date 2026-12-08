@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { sendEmailsToAll } from '../../lib/email'
 import { COLORS, JOURS_SEMAINE, TYPES_ABONNEMENT, COURS_TYPES } from '../../lib/theme'
 import { upsertCavalierDepuisReservation, triParPrenom } from '../../lib/cavaliers'
+import { notifier } from '../../lib/push'
 import { SIGNATURE, CONTACT_NOM, CONTACT_TEL } from '../../lib/contact'
 import { toLocalISODate } from '../../lib/dates'
 import { chevalDejaAssigne } from '../../lib/chevaux'
@@ -15,30 +16,12 @@ const EMPTY_ABO = { cavalier_id: '', type: 'unite', date_debut: toLocalISODate(n
 const EMPTY_ELEVE = { parent_name: '', child_name: '', child_nom: '', email: '', phone: '' }
 const EMPTY_VACANCES = { nom: '', date_debut: '', date_fin: '' }
 
-function prochainesDates(jourSemaine, nbSemaines) {
-  const dates = []
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  let jour = new Date(today)
-  const diff = (jourSemaine - jour.getDay() + 7) % 7
-  jour.setDate(jour.getDate() + diff)
-  for (let i = 0; i < nbSemaines; i++) {
-    dates.push(toLocalISODate(jour))
-    jour.setDate(jour.getDate() + 7)
-  }
-  return dates
-}
-
 // Heure de fin d'un créneau libre : 1 heure après le début. Renvoie null si
 // le créneau commence trop tard pour finir le même jour (après 22h59).
 function heureFinCreneau(timeStart) {
   const h = parseInt(timeStart.slice(0, 2))
   if (isNaN(h) || h >= 23) return null
   return `${String(h + 1).padStart(2, '0')}:${timeStart.slice(3, 5)}`
-}
-
-function estEnVacances(date, periodes) {
-  return periodes.some(p => date >= p.date_debut && date <= p.date_fin)
 }
 
 export default function CreneauxManager() {
@@ -74,13 +57,10 @@ export default function CreneauxManager() {
   const [message, setMessage] = useState(null)
 
   // Séances & vacances scolaires (gestion avancée)
-  const [generating, setGenerating] = useState(false)
   const [periodesVacances, setPeriodesVacances] = useState([])
   const [showVacancesForm, setShowVacancesForm] = useState(false)
   const [newVacances, setNewVacances] = useState(EMPTY_VACANCES)
 
-  // Google Agenda : null = pas encore vérifié, true/false = connecté ou non
-  const [googleConnected, setGoogleConnected] = useState(null)
 
   useEffect(() => {
     fetchCreneauxFixes()
@@ -88,49 +68,8 @@ export default function CreneauxManager() {
     fetchCavaliers()
     fetchChevaux()
     fetchVacances()
-    checkGoogleStatus()
 
-    // Retour depuis la connexion Google (redirection faite par la fonction
-    // technique google-callback) : on affiche un message puis on nettoie l'URL.
-    if (new URLSearchParams(window.location.search).get('google') === 'connected') {
-      setMessage({ type: 'success', text: '✅ Compte Google connecté ! Les prochains créneaux libres seront ajoutés à ton agenda.' })
-      window.history.replaceState({}, '', window.location.pathname)
-    }
-    if (new URLSearchParams(window.location.search).get('google') === 'annule') {
-      setMessage({ type: 'error', text: 'Connexion Google annulée.' })
-      window.history.replaceState({}, '', window.location.pathname)
-    }
   }, [])
-
-  // Demande l'adresse de connexion Google (réservée aux moniteurs connectés)
-  // puis envoie le navigateur chez Google.
-  async function connecterGoogle() {
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      const res = await fetch('/.netlify/functions/google-auth', {
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}
-      })
-      const data = res.ok ? await res.json() : null
-      if (!data?.url) throw new Error('pas d\'adresse')
-      window.location.href = data.url
-    } catch {
-      setMessage({ type: 'error', text: 'Impossible de lancer la connexion Google. Reconnecte-toi à l\'espace moniteurs et réessaie.' })
-    }
-  }
-
-  async function checkGoogleStatus() {
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session?.access_token) { setGoogleConnected(false); return }
-      const res = await fetch('/.netlify/functions/google-status', {
-        headers: { Authorization: `Bearer ${session.access_token}` }
-      })
-      const data = await res.json()
-      setGoogleConnected(!!data.connected)
-    } catch {
-      setGoogleConnected(false)
-    }
-  }
 
   // Envoie une demande de synchronisation à la fonction technique. Ne bloque
   // jamais l'action côté site si ça échoue (compte pas connecté, etc.) —
@@ -210,27 +149,9 @@ export default function CreneauxManager() {
   async function supprimerVacances(id) {
     if (!confirm('Supprimer cette période de vacances ?')) return
     await supabase.from('vacances_scolaires').delete().eq('id', id)
+    // Les dates libérées retrouvent leurs cours fixes.
+    await supabase.rpc('edg_generer_seances', { p_semaines: 10 })
     fetchVacances()
-  }
-
-  async function genererSeances() {
-    setGenerating(true)
-    const rows = []
-    let sautees = 0
-    for (const cr of creneauxFixes) {
-      const dates = prochainesDates(cr.jour_semaine, 8)
-      for (const date of dates) {
-        if (estEnVacances(date, periodesVacances)) { sautees++; continue }
-        rows.push({ creneau_fixe_id: cr.id, date })
-      }
-    }
-    const { error } = await supabase.from('seances').upsert(rows, { onConflict: 'creneau_fixe_id,date', ignoreDuplicates: true })
-    setGenerating(false)
-    if (!error) {
-      setMessage({ type: 'success', text: `Séances générées${sautees > 0 ? ` (${sautees} date(s) sautée(s) car en vacances)` : ''}.` })
-    } else {
-      setMessage({ type: 'error', text: 'Erreur lors de la génération.' })
-    }
   }
 
   async function fetchChevaux() {
@@ -285,6 +206,8 @@ export default function CreneauxManager() {
     const payload = { ...formFixe, jour_semaine: parseInt(formFixe.jour_semaine), capacite_max: parseInt(formFixe.capacite_max) }
     const { data, error } = await supabase.from('creneaux_fixes').insert(payload).select().single()
     if (!error && data) {
+      // Crée tout de suite les dates du nouveau cours (sinon : la nuit prochaine).
+      await supabase.rpc('edg_generer_seances', { p_semaines: 10 })
       const syncOk = await syncCalendarFixe(data.id, 'create')
       setMessage({
         type: 'success',
@@ -449,6 +372,17 @@ export default function CreneauxManager() {
       // s'il n'existait pas encore, par ex. un créneau créé avant la mise en
       // place de la connexion Google).
       await syncCalendar(editingLibreId, 'update')
+      {
+        const nouveau = `${new Date(editFormLibre.date + 'T12:00:00').toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' })} à ${editFormLibre.time_start}`
+        const ancien = `${new Date(slotBefore.date + 'T12:00:00').toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' })} à ${slotBefore.time_start.slice(0, 5)}`
+        notifier({
+          titre: `✏️ Créneau modifié : ${editFormLibre.title}`,
+          texte: `Maintenant le ${nouveau} (avant : ${ancien}).`,
+          titreFamilles: `✏️ Cours modifié : ${editFormLibre.title}`,
+          texteFamilles: `Le cours du ${ancien} a lieu maintenant le ${nouveau}.`,
+          cours: { slotId: editingLibreId }
+        })
+      }
 
       const { data: inscrits } = await supabase.from('bookings').select('email, child_name').eq('slot_id', editingLibreId).neq('email', '')
       if (inscrits && inscrits.length > 0) {
@@ -477,6 +411,19 @@ export default function CreneauxManager() {
     // base (sinon la fonction technique ne peut plus retrouver l'événement
     // Google correspondant).
     await syncCalendar(slotId, 'delete')
+
+    // Notifications envoyées AVANT la suppression : la fonction retrouve les
+    // familles inscrites à partir du créneau.
+    if (slot) {
+      const quand = `${new Date(slot.date + 'T12:00:00').toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' })} à ${slot.time_start.slice(0, 5)}`
+      await notifier({
+        titre: `❌ Créneau annulé : ${slot.title}`,
+        texte: `${quand}${inscrits && inscrits.length ? ` — ${inscrits.length} inscrit(s) prévenu(s) par e-mail` : ''}.`,
+        titreFamilles: `❌ Cours annulé : ${slot.title}`,
+        texteFamilles: `Le cours du ${quand} est annulé. Tu peux t'inscrire sur un autre créneau dans l'appli.`,
+        cours: { slotId }
+      })
+    }
 
     await supabase.from('slots').delete().eq('id', slotId)
     if (inscrits && inscrits.length > 0) {
@@ -930,42 +877,8 @@ export default function CreneauxManager() {
       <div style={{ background: '#f5f5f5', borderRadius: '14px', padding: '1.2rem', marginTop: '2.5rem', border: '1px dashed #ccc' }}>
         <h4 style={{ color: '#666', margin: '0 0 0.3rem 0', fontSize: '0.95rem' }}>⚙️ Réglages avancés</h4>
         <p style={{ color: '#999', fontSize: '0.8rem', margin: '0 0 1rem 0' }}>
-          À utiliser occasionnellement : générer les dates des cours fixes à venir, et déclarer les périodes de vacances scolaires (les cours fixes ne sont jamais générés pendant ces périodes).
+          Les dates des cours fixes se créent toutes seules chaque nuit (10 semaines à l'avance), sauf pendant les périodes de vacances scolaires déclarées ci-dessous. La connexion Google Agenda se trouve dans le menu ⚙️ en haut à droite.
         </p>
-
-        <div style={{ marginBottom: '1.2rem' }}>
-          <button onClick={genererSeances} disabled={generating}
-            style={{ background: COLORS.sky, color: 'white', border: 'none', padding: '0.6rem 1rem', borderRadius: '8px', cursor: generating ? 'wait' : 'pointer', fontSize: '0.9rem', fontWeight: 'bold' }}>
-            {generating ? '⏳ Génération...' : '🔄 Générer les prochaines dates de cours fixes'}
-          </button>
-        </div>
-
-        <div style={{ marginBottom: '1.2rem', paddingBottom: '1.2rem', borderBottom: '1px solid #e5e5e5' }}>
-          <h5 style={{ color: '#666', margin: '0 0 0.5rem 0', fontSize: '0.88rem' }}>📅 Google Agenda</h5>
-          <p style={{ color: '#999', fontSize: '0.8rem', margin: '0 0 0.6rem 0' }}>
-            Une fois connecté, chaque créneau libre créé, modifié ou supprimé est automatiquement reflété dans ton agenda Google.
-          </p>
-          {googleConnected === true && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', flexWrap: 'wrap' }}>
-              <span style={{ color: '#155724', background: '#d4edda', padding: '0.3rem 0.7rem', borderRadius: '20px', fontSize: '0.82rem', fontWeight: 'bold' }}>
-                ✅ Compte Google connecté
-              </span>
-              <button onClick={connecterGoogle}
-                style={{ background: 'none', border: 'none', padding: 0, color: '#999', fontSize: '0.78rem', textDecoration: 'underline', cursor: 'pointer' }}>
-                Reconnecter / changer de compte
-              </button>
-            </div>
-          )}
-          {googleConnected === false && (
-            <button onClick={connecterGoogle}
-              style={{ display: 'inline-block', background: COLORS.navy, color: 'white', padding: '0.6rem 1.1rem', borderRadius: '8px', textDecoration: 'none', border: 'none', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              🔗 Connecter mon agenda Google
-            </button>
-          )}
-          {googleConnected === null && (
-            <p style={{ color: '#aaa', fontSize: '0.82rem', margin: 0 }}>Vérification de la connexion...</p>
-          )}
-        </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
           <h5 style={{ color: '#666', margin: 0, fontSize: '0.88rem' }}>🏖️ Périodes de vacances scolaires</h5>

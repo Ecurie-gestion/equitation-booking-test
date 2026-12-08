@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { toLocalISODate } from '../lib/dates'
 import { memeEleve } from '../lib/cavaliers'
+import NotificationsFamille from '../components/NotificationsFamille'
 import FamilyHeader from '../components/FamilyHeader'
 import { estAttendu } from '../lib/abonnements'
 import { COLORS } from '../lib/familyTheme'
@@ -326,7 +327,7 @@ export default function MyBookings({ onBack }) {
     const passees = [...coursFixesPasses, ...librePassees, ...stagesPasses]
       .sort((a, b) => (b.date + (b.heureDebut || '')).localeCompare(a.date + (a.heureDebut || '')))
 
-    setResultat({ trouve: true, aVenir, passees })
+    setResultat({ trouve: true, aVenir, passees, avecFiche: !!acces.cavalier })
     setLoadingHisto(false)
   }
 
@@ -505,6 +506,7 @@ export default function MyBookings({ onBack }) {
 
         {resultat !== null && (
           <div>
+            {resultat.avecFiche && <NotificationsFamille prenom={prenom} nom={nom} contact={contact} />}
             <p style={{ color: COLORS.textLight, marginBottom: '1rem' }}>
               {resultat.aVenir.length + resultat.passees.length} inscription(s) trouvée(s)
             </p>

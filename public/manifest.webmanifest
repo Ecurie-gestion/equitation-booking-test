@@ -2,7 +2,7 @@
   "name": "Réservations - EDG",
   "short_name": "Réservations - EDG",
   "start_url": "/",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#1a2744",
   "theme_color": "#1a2744",
   "icons": [
