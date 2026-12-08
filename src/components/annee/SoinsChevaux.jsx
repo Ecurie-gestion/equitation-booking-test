@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { COLORS, SOIN_TYPES } from '../../lib/theme'
 import { toLocalISODate } from '../../lib/dates'
 import { FREQUENCES_DEFAUT, calculerEcheances } from '../../lib/soins'
+import Message from '../admin/Message'
 
 const libelle = type => SOIN_TYPES.find(t => t.value === type)?.label || type
 const dateFr = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-BE', { day: 'numeric', month: 'short' })
@@ -53,7 +54,8 @@ export default function SoinsChevaux({ chevaux, onChange }) {
 
   function basculer(id) {
     const ids = new Set(formulaire.ids)
-    ids.has(id) ? ids.delete(id) : ids.add(id)
+    if (ids.has(id)) ids.delete(id)
+    else ids.add(id)
     setFormulaire({ ...formulaire, ids })
   }
 
@@ -92,11 +94,7 @@ export default function SoinsChevaux({ chevaux, onChange }) {
         L'appli calcule la prochaine fois et prévient les moniteurs chaque lundi.
       </p>
 
-      {message && (
-        <div style={{ background: message.type === 'success' ? '#e3f3ea' : '#fbe4e4', color: message.type === 'success' ? '#1d6b40' : '#8a2323', padding: '0.55rem 0.9rem', borderRadius: '10px', marginBottom: '0.8rem', fontSize: '0.88rem' }}>
-          {message.text}
-        </div>
-      )}
+      <Message message={message} onClose={() => setMessage(null)} />
 
       {reglages && (
         <div style={{ background: '#f6f8fb', borderRadius: '10px', padding: '0.8rem', marginBottom: '0.9rem' }}>

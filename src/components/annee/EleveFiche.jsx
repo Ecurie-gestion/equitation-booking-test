@@ -3,8 +3,9 @@ import { supabase } from '../../lib/supabase'
 import { COLORS, NIVEAUX, TYPES_ABONNEMENT, JOURS_SEMAINE } from '../../lib/theme'
 import { toLocalISODate } from '../../lib/dates'
 import { ficheRessemblante } from '../../lib/cavaliers'
+import Message from '../admin/Message'
 
-export const FICHE_VIDE = { prenom: '', nom: '', parent_nom: '', email: '', telephone: '', niveau: '' }
+const FICHE_VIDE = { prenom: '', nom: '', parent_nom: '', email: '', telephone: '', niveau: '' }
 
 // Pastille ronde avec les initiales de l'élève (couleur stable par élève).
 const TEINTES = ['#2f6fd1', '#2f8f5b', '#c8643b', '#8a56c2', '#d1406b', '#1f8a99', '#b8862b']
@@ -228,12 +229,7 @@ export default function EleveFiche({ cavalier: cavalierInitial, onBack, onChange
         ← Tous les élèves
       </button>
 
-      {message && (
-        <div style={{ background: message.type === 'success' ? '#e3f3ea' : '#fbe4e4', color: message.type === 'success' ? '#1d6b40' : '#8a2323', padding: '0.6rem 1rem', borderRadius: '10px', marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
-          <span style={{ fontSize: '0.9rem' }}>{message.text}</span>
-          <button onClick={() => setMessage(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit' }}>✕</button>
-        </div>
-      )}
+      <Message message={message} onClose={() => setMessage(null)} />
 
       {edition ? (
         <FormulaireEleve

@@ -4,6 +4,7 @@ import { COLORS, NIVEAUX, JOURS_SEMAINE } from '../../lib/theme'
 import { exporterElevesCSV } from '../../lib/export'
 import { triParPrenom, compactName } from '../../lib/cavaliers'
 import EleveFiche, { FormulaireEleve, Initiales } from './EleveFiche'
+import Message from '../admin/Message'
 
 // Liste des élèves en cartes (recherche + filtre par niveau), comme pour les
 // chevaux. Un clic sur une carte ouvre la fiche complète de l'élève.
@@ -84,12 +85,7 @@ export default function CavaliersManager() {
         </div>
       </div>
 
-      {message && (
-        <div style={{ background: message.type === 'success' ? '#e3f3ea' : '#fbe4e4', color: message.type === 'success' ? '#1d6b40' : '#8a2323', padding: '0.6rem 1rem', borderRadius: '10px', marginBottom: '1rem', display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '0.9rem' }}>{message.text}</span>
-          <button onClick={() => setMessage(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit' }}>✕</button>
-        </div>
-      )}
+      <Message message={message} onClose={() => setMessage(null)} />
 
       {ajout && (
         <FormulaireEleve

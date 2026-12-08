@@ -6,6 +6,7 @@ import { chevalDejaAssigne } from '../../lib/chevaux'
 import { estAttendu } from '../../lib/abonnements'
 import { triParPrenom } from '../../lib/cavaliers'
 import { notifier } from '../../lib/push'
+import Message from '../admin/Message'
 
 // Composant défini en dehors de MesCours (et non recréé à chaque rendu) :
 // sinon React remonte toute la carte à chaque frappe dans le champ note
@@ -75,7 +76,7 @@ function CoursCard({
                 Ajouter
               </button>
               <button onClick={() => { setAjoutOuvert(null); setAjoutId('') }}
-                style={{ background: '#eee', border: 'none', padding: '0.5rem 1rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.9rem' }}>
+                style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.5rem 1rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.9rem' }}>
                 Annuler
               </button>
             </div>
@@ -98,7 +99,7 @@ function CoursCard({
                     Enregistrer
                   </button>
                   <button onClick={() => setNoteEdit(null)}
-                    style={{ background: '#eee', border: 'none', padding: '0.4rem 1rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem' }}>
+                    style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.4rem 1rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem' }}>
                     Annuler
                   </button>
                 </div>
@@ -480,12 +481,7 @@ export default function MesCours() {
         Clique sur un cours pour voir qui vient, pointer les présences et choisir les chevaux.
       </p>
 
-      {message && (
-        <div ref={messageRef} style={{ background: message.type === 'success' ? '#d4edda' : '#f8d7da', color: message.type === 'success' ? '#155724' : '#721c24', padding: '0.6rem 1rem', borderRadius: '8px', marginBottom: '1rem', display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '0.9rem' }}>{message.text}</span>
-          <button onClick={() => setMessage(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
-        </div>
-      )}
+      <Message ref={messageRef} message={message} onClose={() => setMessage(null)} />
 
       {packsEpuises.length > 0 && (
         <div style={{ background: '#fff3cd', color: '#856404', padding: '0.8rem 1rem', borderRadius: '10px', marginBottom: '1.2rem', border: '1px solid #ffe69c' }}>

@@ -4,6 +4,8 @@ import { COLORS, EVENT_TYPES } from '../../lib/theme'
 import { upsertCavalierDepuisReservation, triParPrenom } from '../../lib/cavaliers'
 import EleveSelector from '../admin/EleveSelector'
 import ProgrammeConcours from './ProgrammeConcours'
+import Message from '../admin/Message'
+import { appelerFonctionOk } from '../../lib/fonctions'
 
 const EMPTY_EVENT = { title: '', type: 'stage', date_start: '', date_end: '', description: '', capacite_max: '', inscriptible: false, date_limite_inscription: '' }
 const EMPTY_INSCRIT = { parent_name: '', child_name: '', child_nom: '', email: '', phone: '' }
@@ -38,20 +40,7 @@ export default function EvenementsManager() {
   // synchronisation à la fonction technique, sans jamais bloquer l'action
   // côté site si ça échoue (compte Google pas connecté, etc.).
   async function syncCalendarEvent(eventId, action) {
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      const res = await fetch('/.netlify/functions/update-calendar-event', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {})
-        },
-        body: JSON.stringify({ event_id: eventId, action })
-      })
-      return res.ok
-    } catch {
-      return false
-    }
+    return appelerFonctionOk('update-calendar-event', { event_id: eventId, action })
   }
 
   async function fetchEvents() {
@@ -151,12 +140,7 @@ export default function EvenementsManager() {
         </button>
       </div>
 
-      {message && (
-        <div style={{ background: message.type === 'success' ? '#d4edda' : '#f8d7da', color: message.type === 'success' ? '#155724' : '#721c24', padding: '0.6rem 1rem', borderRadius: '8px', marginBottom: '1rem', display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '0.9rem' }}>{message.text}</span>
-          <button onClick={() => setMessage(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
-        </div>
-      )}
+      <Message message={message} onClose={() => setMessage(null)} />
 
       {showForm && (
         <div style={{ background: 'white', borderRadius: '16px', padding: '1.2rem', marginBottom: '1.5rem', boxShadow: '0 4px 16px rgba(231,76,60,0.15)', border: `2px solid ${COLORS.red}` }}>
@@ -312,7 +296,7 @@ export default function EvenementsManager() {
                     </div>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                       <button onClick={() => ajouterInscrit(event.id)} style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Confirmer</button>
-                      <button onClick={() => { setAjoutOuvert(false); setNouvelInscrit(EMPTY_INSCRIT); setDroitImageAjout(null) }} style={{ background: '#ccc', border: 'none', padding: '0.5rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
+                      <button onClick={() => { setAjoutOuvert(false); setNouvelInscrit(EMPTY_INSCRIT); setDroitImageAjout(null) }} style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.5rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
                     </div>
                   </div>
                 ) : (

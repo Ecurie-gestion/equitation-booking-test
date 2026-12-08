@@ -4,6 +4,7 @@ import { COLORS } from '../../lib/theme'
 import { toLocalISODate, getWeekRange } from '../../lib/dates'
 import ChevalFiche from './ChevalFiche'
 import SoinsChevaux from './SoinsChevaux'
+import Message from '../admin/Message'
 
 const EMPTY = { nom: '' }
 
@@ -249,12 +250,7 @@ export default function ChevauxManager() {
         </div>
       </div>
 
-      {message && (
-        <div style={{ background: message.type === 'success' ? '#d4edda' : '#f8d7da', color: message.type === 'success' ? '#155724' : '#721c24', padding: '0.6rem 1rem', borderRadius: '8px', marginBottom: '1rem', display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '0.9rem' }}>{message.text}</span>
-          <button onClick={() => setMessage(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
-        </div>
-      )}
+      <Message message={message} onClose={() => setMessage(null)} />
 
       <SoinsChevaux chevaux={chevaux} />
 
@@ -286,7 +282,7 @@ export default function ChevauxManager() {
               Enregistrer
             </button>
             <button onClick={() => { setShowForm(false); setForm(EMPTY) }}
-              style={{ background: '#ccc', border: 'none', padding: '0.5rem 1rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.9rem' }}>
+              style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.5rem 1rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.9rem' }}>
               Annuler
             </button>
           </div>
