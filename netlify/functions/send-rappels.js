@@ -121,6 +121,59 @@ async function notifierEvenementsProches(supabase) {
   }
 }
 
+// Chaque lundi : soins des chevaux en retard ou à faire dans les 7 jours
+// (même calcul que le bloc « Soins » de l'onglet Chevaux, src/lib/soins.js).
+// Fréquence en jours ; 0 = à chaque changement de saison ; null = pas de rappel.
+const FREQUENCES_DEFAUT = { vermifuge: 0, ferrage: 56, parage: 182, vaccin: 365, dentiste: 365, autre: null }
+const LIBELLES_SOINS = { vermifuge: 'Vermifuge', ferrage: 'Maréchal', parage: 'Parage', vaccin: 'Vaccin', dentiste: 'Dentiste', autre: 'Autre soin' }
+const SAISONS = ['03-21', '06-21', '09-22', '12-21']
+function prochaineDateSoin(dernier, jours) {
+  if (jours === 0) {
+    const annee = Number(dernier.slice(0, 4))
+    for (const a of [annee, annee + 1]) for (const md of SAISONS) if (`${a}-${md}` > dernier) return `${a}-${md}`
+    return null
+  }
+  const p = new Date(dernier + 'T12:00:00'); p.setDate(p.getDate() + jours)
+  return toLocalISODate(p)
+}
+async function notifierSoinsChevaux(supabase) {
+  if (new Date().getDay() !== 1) return
+  const [{ data: chevaux }, { data: soins }, { data: freqs }] = await Promise.all([
+    supabase.from('chevaux').select('id, nom').eq('actif', true),
+    supabase.from('soins_chevaux').select('cheval_id, type, date'),
+    supabase.from('soins_frequences').select('type, jours')
+  ])
+  const frequences = { ...FREQUENCES_DEFAUT }
+  for (const f of freqs || []) frequences[f.type] = f.jours
+  const dernier = {}
+  for (const s of soins || []) {
+    const cle = `${s.cheval_id}|${s.type}`
+    if (!dernier[cle] || s.date > dernier[cle]) dernier[cle] = s.date
+  }
+  const aujourdhui = toLocalISODate(new Date())
+  const dansSept = new Date(); dansSept.setDate(dansSept.getDate() + 7)
+  const limite = toLocalISODate(dansSept)
+  const parType = {}
+  for (const ch of chevaux || []) {
+    const ferre = (dernier[`${ch.id}|ferrage`] || '') > (dernier[`${ch.id}|parage`] || '')
+    for (const [type, jours] of Object.entries(frequences)) {
+      if (jours === null || jours === undefined) continue
+      if ((type === 'parage' && ferre) || (type === 'ferrage' && !ferre)) continue
+      const der = dernier[`${ch.id}|${type}`]
+      if (!der) continue
+      const prochain = prochaineDateSoin(der, jours)
+      if (prochain && prochain <= limite) (parType[type] ||= []).push(`${ch.nom}${prochain < aujourdhui ? ' (en retard)' : ''}`)
+    }
+  }
+  const lignes = Object.entries(parType).map(([t, noms]) => `${LIBELLES_SOINS[t] || t} : ${noms.join(', ')}`)
+  if (lignes.length === 0) return
+  await envoyerPushMoniteurs(supabase, {
+    title: '🩺 Soins des chevaux cette semaine',
+    body: lignes.join(' · '),
+    tag: 'soins'
+  })
+}
+
 function formatDateFr(dateStr) {
   return new Date(dateStr + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 }
@@ -136,6 +189,7 @@ exports.handler = async () => {
   await rappelCongesScolaires(supabase).catch(e => console.error('Rappel congés:', e))
   await notifierPacksEpuises(supabase).catch(e => console.error('Packs épuisés:', e))
   await notifierEvenementsProches(supabase).catch(e => console.error('Événements proches:', e))
+  await notifierSoinsChevaux(supabase).catch(e => console.error('Soins chevaux:', e))
 
   // Fenêtre de 2 à 3 jours avant le début de l'événement. On vérifie les
   // deux jours (plutôt qu'un seul "aujourd'hui + 2") pour rattraper le coup
