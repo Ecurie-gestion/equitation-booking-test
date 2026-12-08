@@ -1,0 +1,205 @@
+/*
+  Style de l'espace moniteurs (/admin) : même famille que le site des
+  familles (police Manrope, cartes blanches arrondies, champs confortables),
+  mais avec un fond bleu-gris et un bandeau bleu nuit pour qu'on sache tout
+  de suite qu'on est côté moniteurs.
+
+  Tout est rangé sous la classe .edg-admin, posée uniquement sur la page
+  /admin. Les composants gardent leurs styles écrits en ligne ; on ne fait
+  ici que les harmoniser (d'où quelques !important).
+*/
+
+.edg-admin {
+  --adm-navy: #1f2a44;
+  --adm-accent: #2f6fd1;
+  --adm-bg: #eef1f5;
+  --adm-line: #dfe3ea;
+  font-family: 'Manrope', system-ui, 'Segoe UI', sans-serif !important;
+  color: #2b3245;
+  background: var(--adm-bg);
+  min-height: 100vh;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* L'appli entière prend toute la largeur côté moniteurs */
+#root:has(.edg-admin) {
+  width: 100%;
+  max-width: none;
+  border-inline: none;
+}
+
+.edg-admin button,
+.edg-admin input,
+.edg-admin select,
+.edg-admin textarea,
+.edg-admin table {
+  font-family: inherit !important;
+}
+
+.edg-admin h1,
+.edg-admin h2,
+.edg-admin h3,
+.edg-admin h4,
+.edg-admin h5 {
+  font-family: 'Manrope', system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  color: var(--adm-navy);
+  letter-spacing: -0.2px;
+}
+
+.edg-admin h2 { font-size: 1.25rem !important; }
+.edg-admin h3 { font-size: 1.08rem !important; }
+
+/* Boutons : coins arrondis réguliers, retour visuel au toucher */
+.edg-admin button {
+  border-radius: 10px !important;
+  font-weight: 700;
+  transition: filter 0.15s, transform 0.1s, background-color 0.15s, box-shadow 0.15s;
+}
+.edg-admin button:not(:disabled):hover { filter: brightness(0.96); }
+.edg-admin button:not(:disabled):active { transform: scale(0.98); }
+.edg-admin button:disabled { opacity: 0.6; }
+.edg-admin .edg-rond { border-radius: 50% !important; }
+
+/* Champs : grands, arrondis, faciles à toucher sur téléphone */
+.edg-admin input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.edg-admin select,
+.edg-admin textarea {
+  border: 1.5px solid var(--adm-line) !important;
+  border-radius: 10px !important;
+  background: #fff;
+  color: #2b3245;
+  min-height: 42px;
+  box-sizing: border-box;
+  outline: none;
+  font-size: 0.95rem;
+}
+.edg-admin input:focus,
+.edg-admin select:focus,
+.edg-admin textarea:focus {
+  border-color: var(--adm-accent) !important;
+  box-shadow: 0 0 0 3px rgba(47, 111, 209, 0.15);
+}
+.edg-admin input[type='checkbox'],
+.edg-admin input[type='radio'] {
+  accent-color: var(--adm-accent);
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+}
+
+/* Tableaux (liste des élèves, historique…) : lignes aérées */
+.edg-admin table { border-collapse: collapse; font-size: 0.92rem; }
+.edg-admin th { color: #6b7385; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.4px; }
+.edg-admin td { border-bottom: 1px solid #eef0f4; }
+
+/* ---------- Bandeau du haut ---------- */
+.adm-top {
+  background: var(--adm-navy);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem max(1rem, calc((100% - 1040px) / 2));
+  position: relative;
+}
+.adm-top img { height: 44px; }
+.adm-top-titre { font-weight: 800; font-size: 1.02rem; letter-spacing: 0.2px; }
+.adm-top-titre small { display: block; font-weight: 500; opacity: 0.65; font-size: 0.75rem; }
+.adm-gear {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: none;
+  color: #fff;
+  width: 42px;
+  height: 42px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+/* ---------- Onglets ---------- */
+.adm-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fff;
+  border-bottom: 1px solid var(--adm-line);
+  display: flex;
+  gap: 0.2rem;
+  padding: 0 max(0.6rem, calc((100% - 1040px) / 2));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.adm-tabs::-webkit-scrollbar { display: none; }
+.edg-admin .adm-tab {
+  background: none !important;
+  border: none;
+  border-radius: 0 !important;
+  border-bottom: 3px solid transparent;
+  padding: 0.95rem 0.9rem 0.8rem;
+  color: #6b7385;
+  font-size: 0.93rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.adm-tab.actif { color: var(--adm-navy); border-bottom-color: var(--adm-accent); }
+.adm-tab .ico { margin-right: 0.35rem; }
+.adm-tab-court { display: none; }
+
+.adm-main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1.2rem 1rem 2.5rem;
+  box-sizing: border-box;
+}
+
+/* Téléphone : les onglets passent en barre en bas de l'écran, comme une appli */
+@media (max-width: 700px) {
+  .adm-top { padding: 0.55rem 0.8rem; }
+  .adm-top img { height: 36px; }
+  .adm-tabs {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-bottom: none;
+    border-top: 1px solid var(--adm-line);
+    padding: 0.2rem 0.2rem calc(0.2rem + env(safe-area-inset-bottom));
+    justify-content: space-around;
+    gap: 0;
+    box-shadow: 0 -4px 16px rgba(31, 42, 68, 0.06);
+  }
+  .edg-admin .adm-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.45rem 0.1rem;
+    font-size: 0.68rem;
+    border-bottom: none;
+    border-top: 3px solid transparent;
+  }
+  .adm-tab.actif { border-top-color: var(--adm-accent); border-bottom-color: transparent; }
+  .adm-tab .ico { margin: 0; font-size: 1.25rem; }
+  .adm-tab-long { display: none; }
+  .adm-tab-court { display: inline; }
+  .adm-main { padding: 1rem 0.75rem calc(5.5rem + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Connexion ---------- */
+.adm-login {
+  max-width: 400px;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+.adm-login-carte {
+  background: #fff;
+  border-radius: 18px;
+  padding: 2rem 1.6rem;
+  box-shadow: 0 8px 30px rgba(31, 42, 68, 0.1);
+  text-align: center;
+}
