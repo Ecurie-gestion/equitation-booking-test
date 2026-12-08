@@ -6,6 +6,12 @@ import CreneauxManager from '../components/annee/CreneauxManager'
 import EvenementsManager from '../components/annee/EvenementsManager'
 import CavaliersManager from '../components/annee/CavaliersManager'
 import ChevauxManager from '../components/annee/ChevauxManager'
+import { toLocalISODate } from '../lib/dates'
+
+// Rappel « encoder les congés scolaires suivants » : affiché quand les congés
+// encodés couvrent moins de 4 mois à venir (les cours fixes ne sont créés
+// automatiquement qu'en dehors des congés encodés).
+const ALERTE_VACANCES_JOURS = 120
 
 
 const TABS_PRINCIPAUX = [
@@ -26,6 +32,7 @@ export default function Admin() {
   const [message, setMessage] = useState(null)
   const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState('mes-cours')
+  const [finCongesEncodes, setFinCongesEncodes] = useState(null) // date de fin des derniers congés encodés
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -34,6 +41,16 @@ export default function Admin() {
     })
     return () => listener.subscription.unsubscribe()
   }, [])
+
+  useEffect(() => {
+    if (!session) return
+    supabase.from('vacances_scolaires').select('date_fin').order('date_fin', { ascending: false }).limit(1)
+      .then(({ data }) => setFinCongesEncodes(data?.[0]?.date_fin || ''))
+  }, [session, activeTab])
+
+  const limiteAlerte = new Date()
+  limiteAlerte.setDate(limiteAlerte.getDate() + ALERTE_VACANCES_JOURS)
+  const alerteConges = finCongesEncodes !== null && finCongesEncodes < toLocalISODate(limiteAlerte)
 
   async function seConnecter() {
     setLoading(true)
@@ -144,6 +161,23 @@ export default function Admin() {
             {TAB_GESTION.label}
           </button>
         </div>
+
+        {alerteConges && (
+          <div style={{ background: '#fff4d6', border: '1px solid #f2c14e', borderRadius: '12px', padding: '0.9rem 1rem', marginBottom: '1.2rem', display: 'flex', gap: '0.8rem', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '0.92rem', color: '#5c4400' }}>
+              📅 {finCongesEncodes
+                ? <>Les congés scolaires ne sont encodés que jusqu'au <strong>{new Date(finCongesEncodes + 'T12:00:00').toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>.</>
+                : <>Aucun congé scolaire n'est encodé.</>}
+              {' '}Pense à ajouter les suivants : les cours fixes ne sont créés qu'en dehors des congés encodés.
+            </span>
+            {activeTab !== TAB_GESTION.key && (
+              <button onClick={() => setActiveTab(TAB_GESTION.key)}
+                style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.88rem' }}>
+                Encoder les congés
+              </button>
+            )}
+          </div>
+        )}
 
         <ActiveComponent />
 

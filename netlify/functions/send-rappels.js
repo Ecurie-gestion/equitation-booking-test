@@ -51,6 +51,28 @@ async function envoyerEmail(to_email, subject, message) {
   }
 }
 
+// Adresse de l'écurie : reçoit le rappel « encoder les congés scolaires ».
+const EMAIL_ECURIE = 'ecuriedegroynne1@gmail.com'
+const ALERTE_VACANCES_JOURS = 120
+
+// Chaque lundi, si les congés scolaires encodés couvrent moins de 4 mois à
+// venir, on prévient l'écurie : les cours fixes ne sont créés
+// automatiquement qu'en dehors des congés encodés.
+async function rappelCongesScolaires(supabase) {
+  if (new Date().getDay() !== 1) return
+  const { data, error } = await supabase
+    .from('vacances_scolaires').select('date_fin').order('date_fin', { ascending: false }).limit(1)
+  if (error) { console.error('Erreur lecture vacances:', error); return }
+  const fin = data?.[0]?.date_fin || ''
+  const limite = new Date(); limite.setDate(limite.getDate() + ALERTE_VACANCES_JOURS)
+  if (fin && fin >= toLocalISODate(limite)) return
+  const texteFin = fin
+    ? `Les congés scolaires ne sont encodés que jusqu'au ${new Date(fin + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.`
+    : "Aucun congé scolaire n'est encodé."
+  await envoyerEmail(EMAIL_ECURIE, 'Rappel : encoder les prochains congés scolaires',
+    `${texteFin}\n\nPense à ajouter les suivants dans l'espace moniteurs (Gestion des créneaux › Vacances scolaires) : les cours fixes ne sont créés automatiquement qu'en dehors des congés encodés.\n\nCe rappel est envoyé chaque lundi jusqu'à ce que ce soit fait.`)
+}
+
 function formatDateFr(dateStr) {
   return new Date(dateStr + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 }
@@ -60,6 +82,8 @@ exports.handler = async () => {
     process.env.VITE_SUPABASE_URL,
     process.env.SUPABASE_SERVICE_KEY
   )
+
+  await rappelCongesScolaires(supabase)
 
   // Fenêtre de 2 à 3 jours avant le début de l'événement. On vérifie les
   // deux jours (plutôt qu'un seul "aujourd'hui + 2") pour rattraper le coup
