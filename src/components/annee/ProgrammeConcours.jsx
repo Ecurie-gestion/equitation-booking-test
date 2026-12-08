@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
 import { COLORS } from '../../lib/theme'
+import Message from '../admin/Message'
 
 // Programme d'un concours : pour chaque cavalier inscrit, une ou plusieurs
 // épreuves (avec heure facultative) et le cheval de chaque épreuve.
@@ -151,12 +152,7 @@ export default function ProgrammeConcours({ event, inscrits, chevaux, onPublicat
         </div>
       </div>
 
-      {message && (
-        <p style={{
-          padding: '0.5rem 0.7rem', borderRadius: '6px', fontSize: '0.85rem', margin: '0 0 0.6rem 0',
-          background: message.type === 'success' ? '#d4edda' : '#f8d7da', color: message.type === 'success' ? '#155724' : '#721c24'
-        }}>{message.text}</p>
-      )}
+      <Message message={message} />
 
       {loading && <p style={{ color: '#888', fontSize: '0.85rem' }}>Chargement...</p>}
 
@@ -197,7 +193,7 @@ export default function ProgrammeConcours({ event, inscrits, chevaux, onPublicat
                 </span>
                 <span style={{ color: '#555' }}>{nomCheval(l) ? `🐴 ${nomCheval(l)}` : <em style={{ color: '#aaa' }}>cheval à définir</em>}</span>
                 <button onClick={() => ouvrirFormulaire(insc.id, l)} title="Modifier"
-                  style={{ background: '#eee', border: 'none', padding: '0.2rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem' }}>✏️</button>
+                  style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.2rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem' }}>✏️</button>
                 <button onClick={() => supprimerLigne(l)} title="Retirer cette épreuve"
                   style={{ background: COLORS.red, color: 'white', border: 'none', padding: '0.2rem 0.5rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem' }}>🗑️</button>
               </div>
@@ -228,7 +224,7 @@ export default function ProgrammeConcours({ event, inscrits, chevaux, onPublicat
                     {form.ligneId ? 'Enregistrer' : 'Ajouter'}
                   </button>
                   <button onClick={() => { setFormPour(null); setForm(FORM_VIDE); setMessage(null) }}
-                    style={{ background: '#ccc', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.82rem' }}>Annuler</button>
+                    style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.82rem' }}>Annuler</button>
                 </div>
               </div>
             )}

@@ -4,11 +4,13 @@ import { sendEmailsToAll } from '../../lib/email'
 import { COLORS, JOURS_SEMAINE, TYPES_ABONNEMENT, COURS_TYPES } from '../../lib/theme'
 import { upsertCavalierDepuisReservation, triParPrenom } from '../../lib/cavaliers'
 import { notifier } from '../../lib/push'
+import { appelerFonctionOk } from '../../lib/fonctions'
 import { SIGNATURE, CONTACT_NOM, CONTACT_TEL } from '../../lib/contact'
 import { toLocalISODate } from '../../lib/dates'
 import { chevalDejaAssigne } from '../../lib/chevaux'
 import EleveSelector from '../admin/EleveSelector'
 import HistoriqueCalendrier from './HistoriqueCalendrier'
+import Message from '../admin/Message'
 
 const EMPTY_FIXE = { jour_semaine: 1, heure_debut: '18:00', heure_fin: '19:00', niveaux: '', capacite_max: 8 }
 const EMPTY_LIBRE = { title: '', date: '', time_start: '', max_places: 6 }
@@ -75,39 +77,13 @@ export default function CreneauxManager() {
   // jamais l'action côté site si ça échoue (compte pas connecté, etc.) —
   // renvoie simplement si ça a marché, pour informer via un message.
   async function syncCalendar(slotId, action) {
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      const res = await fetch('/.netlify/functions/update-calendar', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {})
-        },
-        body: JSON.stringify({ slot_id: slotId, action })
-      })
-      return res.ok
-    } catch {
-      return false
-    }
+    return appelerFonctionOk('update-calendar', { slot_id: slotId, action })
   }
 
   // Même principe pour les cours fixes (créneaux récurrents chaque semaine) :
   // un seul événement Google Agenda récurrent par cours fixe.
   async function syncCalendarFixe(creneauFixeId, action) {
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      const res = await fetch('/.netlify/functions/update-calendar-fixe', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {})
-        },
-        body: JSON.stringify({ creneau_fixe_id: creneauFixeId, action })
-      })
-      return res.ok
-    } catch {
-      return false
-    }
+    return appelerFonctionOk('update-calendar-fixe', { creneau_fixe_id: creneauFixeId, action })
   }
 
   async function fetchVacances() {
@@ -507,12 +483,7 @@ export default function CreneauxManager() {
         </button>
       </div>
 
-      {message && (
-        <div style={{ background: message.type === 'success' ? '#d4edda' : '#f8d7da', color: message.type === 'success' ? '#155724' : '#721c24', padding: '0.6rem 1rem', borderRadius: '8px', marginBottom: '1rem', display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '0.9rem' }}>{message.text}</span>
-          <button onClick={() => setMessage(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
-        </div>
-      )}
+      <Message message={message} onClose={() => setMessage(null)} />
 
       {showForm && (
         <div style={{ background: 'white', borderRadius: '16px', padding: '1.2rem', marginBottom: '1.5rem', boxShadow: '0 4px 16px rgba(74,168,216,0.15)', border: `2px solid ${COLORS.sky}` }}>
@@ -554,7 +525,7 @@ export default function CreneauxManager() {
               </div>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <button onClick={saveFixe} style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.5rem 1.2rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.9rem' }}>Créer le créneau fixe</button>
-                <button onClick={() => { setShowForm(false); setFormType(null) }} style={{ background: '#ccc', border: 'none', padding: '0.5rem 1rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.9rem' }}>Annuler</button>
+                <button onClick={() => { setShowForm(false); setFormType(null) }} style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.5rem 1rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.9rem' }}>Annuler</button>
               </div>
             </div>
           )}
@@ -582,7 +553,7 @@ export default function CreneauxManager() {
                   <input type="number" min="1" max="20" placeholder="Nb places" value={formLibre.max_places} onChange={e => setFormLibre({ ...formLibre, max_places: parseInt(e.target.value) })}
                     style={{ padding: '0.6rem', borderRadius: '8px', border: '1px solid #ddd', fontSize: '0.95rem' }} />
                   <button onClick={saveLibre} style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.7rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.95rem' }}>Créer le créneau libre</button>
-                  <button onClick={() => { setShowForm(false); setFormType(null) }} style={{ background: '#ccc', border: 'none', padding: '0.5rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.9rem' }}>Annuler</button>
+                  <button onClick={() => { setShowForm(false); setFormType(null) }} style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.5rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.9rem' }}>Annuler</button>
                 </div>
               </div>
             </div>
@@ -615,8 +586,8 @@ export default function CreneauxManager() {
                     style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid #ddd', fontSize: '0.9rem' }} />
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button onClick={updateFixe} style={{ background: 'orange', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Sauvegarder</button>
-                  <button onClick={() => setEditingFixeId(null)} style={{ background: '#ccc', border: 'none', padding: '0.5rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
+                  <button onClick={updateFixe} style={{ background: COLORS.orange, color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Sauvegarder</button>
+                  <button onClick={() => setEditingFixeId(null)} style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.5rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
                 </div>
               </div>
             ) : (
@@ -636,8 +607,8 @@ export default function CreneauxManager() {
                 {openItem === key && (
                   <div style={{ borderTop: `2px solid ${COLORS.skyLight}`, padding: '0.8rem 1rem' }}>
                     <div style={{ marginBottom: '0.6rem', display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                      <button onClick={() => startEditFixe(cr)} style={{ background: 'orange', color: 'white', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>✏️ Modifier</button>
-                      <button onClick={() => desactiverFixe(cr.id)} style={{ background: '#999', color: 'white', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>⏸️ Désactiver</button>
+                      <button onClick={() => startEditFixe(cr)} style={{ background: COLORS.orange, color: 'white', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>✏️ Modifier</button>
+                      <button onClick={() => desactiverFixe(cr.id)} style={{ background: '#8a91a3', color: 'white', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>⏸️ Désactiver</button>
                       <button onClick={() => supprimerFixe(cr.id)} style={{ background: COLORS.red, color: 'white', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>🗑️ Supprimer</button>
                     </div>
 
@@ -695,7 +666,7 @@ export default function CreneauxManager() {
                                         Confirmer le déplacement
                                       </button>
                                       <button onClick={() => { setMovingAboId(null); setMoveTargetCreneauId('') }}
-                                        style={{ background: '#ccc', border: 'none', padding: '0.4rem 0.7rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>
+                                        style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.4rem 0.7rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>
                                         Annuler
                                       </button>
                                     </div>
@@ -741,7 +712,7 @@ export default function CreneauxManager() {
                         </div>
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
                           <button onClick={() => inscrire(cr.id)} style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Inscrire</button>
-                          <button onClick={() => { setShowAboForm(null); setAboForm(EMPTY_ABO) }} style={{ background: '#ccc', border: 'none', padding: '0.5rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
+                          <button onClick={() => { setShowAboForm(null); setAboForm(EMPTY_ABO) }} style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.5rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
                         </div>
                       </div>
                     ) : (
@@ -785,8 +756,8 @@ export default function CreneauxManager() {
                     style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid #ddd', fontSize: '0.9rem' }} />
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button onClick={updateLibre} style={{ background: 'orange', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Sauvegarder</button>
-                  <button onClick={() => setEditingLibreId(null)} style={{ background: '#ccc', border: 'none', padding: '0.5rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
+                  <button onClick={updateLibre} style={{ background: COLORS.orange, color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Sauvegarder</button>
+                  <button onClick={() => setEditingLibreId(null)} style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.5rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
                 </div>
               </div>
             ) : (
@@ -853,7 +824,7 @@ export default function CreneauxManager() {
                         </div>
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
                           <button onClick={() => addEleve(slot.id)} style={{ background: COLORS.navy, color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Confirmer</button>
-                          <button onClick={() => { setAddingEleve(null); setNewEleve(EMPTY_ELEVE) }} style={{ background: '#ccc', border: 'none', padding: '0.5rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
+                          <button onClick={() => { setAddingEleve(null); setNewEleve(EMPTY_ELEVE) }} style={{ background: '#e6e9ef', color: '#444', border: 'none', padding: '0.5rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Annuler</button>
                         </div>
                       </div>
                     ) : (
@@ -861,7 +832,7 @@ export default function CreneauxManager() {
                     )}
 
                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.3rem' }}>
-                      <button onClick={() => startEditLibre(slot)} style={{ background: 'orange', color: 'white', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.82rem' }}>✏️ Modifier</button>
+                      <button onClick={() => startEditLibre(slot)} style={{ background: COLORS.orange, color: 'white', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.82rem' }}>✏️ Modifier</button>
                       <button onClick={() => deleteLibre(slot.id)} style={{ background: COLORS.red, color: 'white', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.82rem' }}>🗑️ Supprimer</button>
                     </div>
                   </div>
@@ -883,7 +854,7 @@ export default function CreneauxManager() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
           <h5 style={{ color: '#666', margin: 0, fontSize: '0.88rem' }}>🏖️ Périodes de vacances scolaires</h5>
           <button onClick={() => setShowVacancesForm(!showVacancesForm)}
-            style={{ background: '#ddd', color: COLORS.navy, border: 'none', padding: '0.4rem 0.8rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold' }}>
+            style={{ background: '#e6e9ef', color: COLORS.navy, border: 'none', padding: '0.4rem 0.8rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold' }}>
             {showVacancesForm ? '✕ Fermer' : '➕ Ajouter une période'}
           </button>
         </div>

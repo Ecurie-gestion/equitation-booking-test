@@ -1,11 +1,6 @@
 import { useState, useEffect } from 'react'
-import { supabase } from '../../lib/supabase'
+import { appelerFonction } from '../../lib/fonctions'
 import { COLORS } from '../../lib/theme'
-
-async function enteteConnexion() {
-  const { data: { session } } = await supabase.auth.getSession()
-  return session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}
-}
 
 // Réglage « Google Agenda » (menu ⚙️ de l'espace moniteurs) : une fois le
 // compte connecté, chaque créneau créé, modifié ou supprimé est reflété
@@ -17,7 +12,7 @@ export default function GoogleAgendaReglage({ retour }) {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch('/.netlify/functions/google-status', { headers: await enteteConnexion() })
+        const res = await appelerFonction('google-status')
         const data = await res.json()
         setConnecte(!!data.connected)
       } catch {
@@ -31,8 +26,8 @@ export default function GoogleAgendaReglage({ retour }) {
   async function connecter() {
     setErreur(null)
     try {
-      const res = await fetch('/.netlify/functions/google-auth', { headers: await enteteConnexion() })
-      const data = res.ok ? await res.json() : null
+      const res = await appelerFonction('google-auth')
+      const data = res?.ok ? await res.json() : null
       if (!data?.url) throw new Error("pas d'adresse")
       window.location.href = data.url
     } catch {

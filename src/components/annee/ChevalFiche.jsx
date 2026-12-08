@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { COLORS, SOIN_TYPES, SEXE_CHEVAL } from '../../lib/theme'
 import { toLocalISODate } from '../../lib/dates'
+import Message from '../admin/Message'
 
 const EMPTY_SOIN = { type: 'vaccin', date: toLocalISODate(new Date()), note: '' }
 
@@ -133,12 +134,7 @@ export default function ChevalFiche({ cheval, onBack, onChange }) {
         ← Retour à la liste
       </button>
 
-      {message && (
-        <div style={{ background: message.type === 'success' ? '#d4edda' : '#f8d7da', color: message.type === 'success' ? '#155724' : '#721c24', padding: '0.6rem 1rem', borderRadius: '8px', marginBottom: '1rem', display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '0.9rem' }}>{message.text}</span>
-          <button onClick={() => setMessage(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
-        </div>
-      )}
+      <Message message={message} onClose={() => setMessage(null)} />
 
       <div style={{ background: 'white', borderRadius: '16px', padding: '1.3rem', marginBottom: '1.2rem', boxShadow: '0 4px 16px rgba(26,39,68,0.06)', opacity: actif ? 1 : 0.6 }}>
         <div style={{ display: 'flex', gap: '1.2rem', flexWrap: 'wrap', marginBottom: '1.2rem' }}>

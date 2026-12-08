@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { appelerFonctionOk } from './fonctions'
 
 // Notifications sur le téléphone (Web Push), pour les moniteurs (portée
 // /admin) et pour les familles (portée /).
@@ -86,20 +87,7 @@ export async function desactiverNotificationsMoniteur() {
 //   cours : { slotId } (créneau libre) ou { seanceId } (cours fixe)
 // Ne bloque jamais l'action en cours si l'envoi échoue.
 export async function notifier({ titre, texte, titreFamilles, texteFamilles, cours = null, test = false }) {
-  try {
-    const { data: { session } } = await supabase.auth.getSession()
-    const res = await fetch('/.netlify/functions/notifier', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {})
-      },
-      body: JSON.stringify({ titre, texte, titreFamilles, texteFamilles, cours, test })
-    })
-    return res.ok
-  } catch {
-    return false
-  }
+  return appelerFonctionOk('notifier', { titre, texte, titreFamilles, texteFamilles, cours, test })
 }
 
 // ---------- Familles ----------
