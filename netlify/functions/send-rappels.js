@@ -121,6 +121,46 @@ async function notifierEvenementsProches(supabase) {
   }
 }
 
+// Chaque lundi : soins des chevaux en retard ou à faire dans les 7 jours
+// (même calcul que le bloc « Soins » de l'onglet Chevaux, src/lib/soins.js).
+const FREQUENCES_DEFAUT = { vermifuge: 90, ferrage: 42, vaccin: 365, dentiste: 365, autre: null }
+const LIBELLES_SOINS = { vermifuge: 'Vermifuge', ferrage: 'Maréchal', vaccin: 'Vaccin', dentiste: 'Dentiste', autre: 'Autre soin' }
+async function notifierSoinsChevaux(supabase) {
+  if (new Date().getDay() !== 1) return
+  const [{ data: chevaux }, { data: soins }, { data: freqs }] = await Promise.all([
+    supabase.from('chevaux').select('id, nom').eq('actif', true),
+    supabase.from('soins_chevaux').select('cheval_id, type, date'),
+    supabase.from('soins_frequences').select('type, jours')
+  ])
+  const frequences = { ...FREQUENCES_DEFAUT }
+  for (const f of freqs || []) frequences[f.type] = f.jours
+  const dernier = {}
+  for (const s of soins || []) {
+    const cle = `${s.cheval_id}|${s.type}`
+    if (!dernier[cle] || s.date > dernier[cle]) dernier[cle] = s.date
+  }
+  const aujourdhui = toLocalISODate(new Date())
+  const dansSept = new Date(); dansSept.setDate(dansSept.getDate() + 7)
+  const limite = toLocalISODate(dansSept)
+  const parType = {}
+  for (const ch of chevaux || []) {
+    for (const [type, jours] of Object.entries(frequences)) {
+      const der = dernier[`${ch.id}|${type}`]
+      if (!jours || !der) continue
+      const p = new Date(der + 'T12:00:00'); p.setDate(p.getDate() + jours)
+      const prochain = toLocalISODate(p)
+      if (prochain <= limite) (parType[type] ||= []).push(`${ch.nom}${prochain < aujourdhui ? ' (en retard)' : ''}`)
+    }
+  }
+  const lignes = Object.entries(parType).map(([t, noms]) => `${LIBELLES_SOINS[t] || t} : ${noms.join(', ')}`)
+  if (lignes.length === 0) return
+  await envoyerPushMoniteurs(supabase, {
+    title: '🩺 Soins des chevaux cette semaine',
+    body: lignes.join(' · '),
+    tag: 'soins'
+  })
+}
+
 function formatDateFr(dateStr) {
   return new Date(dateStr + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 }
@@ -136,6 +176,7 @@ exports.handler = async () => {
   await rappelCongesScolaires(supabase).catch(e => console.error('Rappel congés:', e))
   await notifierPacksEpuises(supabase).catch(e => console.error('Packs épuisés:', e))
   await notifierEvenementsProches(supabase).catch(e => console.error('Événements proches:', e))
+  await notifierSoinsChevaux(supabase).catch(e => console.error('Soins chevaux:', e))
 
   // Fenêtre de 2 à 3 jours avant le début de l'événement. On vérifie les
   // deux jours (plutôt qu'un seul "aujourd'hui + 2") pour rattraper le coup

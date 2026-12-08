@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { COLORS } from '../../lib/theme'
 import { toLocalISODate, getWeekRange } from '../../lib/dates'
 import ChevalFiche from './ChevalFiche'
+import SoinsChevaux from './SoinsChevaux'
 
 const EMPTY = { nom: '' }
 
@@ -254,6 +255,8 @@ export default function ChevauxManager() {
           <button onClick={() => setMessage(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
         </div>
       )}
+
+      <SoinsChevaux chevaux={chevaux} />
 
       <VueHeuresParCheval
         chevaux={chevaux}
