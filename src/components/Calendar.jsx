@@ -90,7 +90,9 @@ export default function Calendar({ onSelectSlot }) {
         result.push({ type: e.type, ...e })
       }
     })
-    return result
+    // Dans l'ordre de la journée : d'abord ce qui dure toute la journée
+    // (stages, concours sans heure), puis par heure de début.
+    return result.sort((a, b) => (a.time_start || '').localeCompare(b.time_start || ''))
   }
 
   const year = currentDate.getFullYear()

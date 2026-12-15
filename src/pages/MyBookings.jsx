@@ -148,7 +148,7 @@ export default function MyBookings({ onBack }) {
       .ilike('child_nom', nom.trim())
     const prochainLibre = (bookingsNom || [])
       .filter(b => b.slots?.date && b.slots.date >= today)
-      .sort((a, b) => a.slots.date.localeCompare(b.slots.date))[0]
+      .sort((a, b) => (a.slots.date + (a.slots.time_start || '')).localeCompare(b.slots.date + (b.slots.time_start || '')))[0]
     if (prochainLibre) {
       candidats.push({
         date: prochainLibre.slots.date,

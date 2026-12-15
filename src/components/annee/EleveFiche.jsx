@@ -129,7 +129,7 @@ export default function EleveFiche({ cavalier: cavalierInitial, onBack, onChange
         id: `b-${b.id}`, date: b.slots?.date, label: b.slots?.title || 'Créneau libre',
         heure: b.slots?.time_start?.slice(0, 5), present: b.present, kind: 'libre'
       }))
-    ].filter(l => l.date).sort((a, b) => b.date.localeCompare(a.date))
+    ].filter(l => l.date).sort((a, b) => (b.date + (b.heure || '')).localeCompare(a.date + (a.heure || '')))
 
     const stages = [...(stagesParId || []), ...(stagesParNom || [])]
       .filter(s => s.events?.date_start)

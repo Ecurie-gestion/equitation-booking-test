@@ -32,6 +32,7 @@ export default function SlotList({ onSelectSlot }) {
       .select('*')
       .gte('date', today)
       .order('date', { ascending: true })
+      .order('time_start', { ascending: true })
     if (!error) setSlots(data)
     setLoading(false)
   }
