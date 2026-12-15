@@ -142,7 +142,7 @@ export default function CreneauxManager() {
   }
 
   async function fetchCreneauxLibres() {
-    const { data } = await supabase.from('slots_with_availability').select('*').order('date')
+    const { data } = await supabase.from('slots_with_availability').select('*').order('date').order('time_start')
     setCreneauxLibres(data || [])
   }
 
